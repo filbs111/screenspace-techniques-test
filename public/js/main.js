@@ -1,0 +1,270 @@
+var shaderPrograms={};
+
+function init(){
+    initGL();
+    depthTex_ext = gl.getExtension('WEBGL_depth_texture');
+
+    initShaders(shaderPrograms);initShaders=null;
+	// initTexture();
+    initBuffers();
+    gl.enable(gl.DEPTH_TEST);
+	gl.enable(gl.CULL_FACE);
+    setupScene();
+    
+    getLocationsForShadersUsingPromises(
+		()=>{
+			requestAnimationFrame(drawScene);	//in callback because need to wait until shaders loaded
+		}
+    );
+}
+
+
+function setupScene() {
+	gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
+}
+
+// var texture;
+// function initTexture(){
+// 	texture = makeTexture("img/0033.jpg",gl.RGB,gl.UNSIGNED_SHORT_5_6_5);
+// }
+
+// function makeTexture(src, imgformat=gl.RGBA, imgtype=gl.UNSIGNED_BYTE, yFlip = true) {	//to do OO
+// 	var texture = gl.createTexture();
+		
+// 	bind2dTextureIfRequired(texture);
+// 	//dummy 1 pixel image to avoid error logs. https://stackoverflow.com/questions/21954036/dartweb-gl-render-warning-texture-bound-to-texture-unit-0-is-not-renderable
+// 		//(TODO better to wait for load, or use single shared 1pix texture (bind2dTextureIfRequired to check that texture loaded, by flag on texture? if not loaded, bind the shared summy image?
+// 		//TODO progressive detail load?
+// 	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE,
+//               new Uint8Array([255, 0, 255, 255])); // magenta. should be obvious when tex not loaded.
+	
+// 	texture.image = new Image();
+// 	texture.image.onload = function(){
+// 		bind2dTextureIfRequired(texture);
+// 		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, yFlip);
+
+// 		gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);	//linear colorspace grad light texture (TODO handle other texture differently?)
+// 		gl.texImage2D(gl.TEXTURE_2D, 0, imgformat, imgformat, imgtype, texture.image);
+// 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+// 		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+// 		//gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+// 		gl.generateMipmap(gl.TEXTURE_2D);
+// 		bind2dTextureIfRequired(null);	//AFAIK this is just good practice to unwanted side effect bugs
+// 	};	
+// 	texture.image.src = src;
+// 	return texture;
+// }
+
+
+var fsData = {
+	vertices:[
+		-1,-1,0,
+		-1,1,0,
+		1,-1,0,
+		1,1,0
+	],
+	indices:[
+		//0,1,2,
+		0,2,1,
+		//1,3,2
+		1,2,3
+	]
+}
+
+var fsBuffers={};
+
+var sphereBuffers={};
+var cubeBuffers={};
+var smoothCubeBuffers={};
+var cubeFrameBuffers={};
+var octoFrameBuffers={};
+var tetraFrameBuffers={};
+var dodecaFrameBuffers={};	
+var teapotBuffers={};
+var icoballBuffers={};
+
+function initBuffers(){
+	loadBufferData(fsBuffers, fsData);
+	
+	//load blender object
+	//TODO use XMLHTTPRequest or something
+	//for now have put "var myBlenderObjOrWhatever = " in front of contents of untitled.obj.json, and are referencing this directly as a script (similar to how are doing with shaders)
+	//this part will eventually want to make part of build process (so can load object just containing what need)
+	var cubeFrameBlenderObject = loadBlenderExport(cubeFrameData.meshes[0]);	//todo switch to removing outfaces (currently including so can scale smaller)
+	var dodecaFrameBlenderObject = loadBlenderExport(dodecaFrameData.meshes[0]);
+	var teapotObject = loadBlenderExport(teapotData);	//isn't actually a blender export - just a obj json
+
+	//loadBufferData(sphereBuffers, makeSphereData(99,200,1)); //todo use normalized box/icosohedron,subdivided octohedron etc, triangle strips
+	loadBufferData(sphereBuffers, makeSphereData(16,32,1));
+    loadBufferData(cubeBuffers, levelCubeData);
+	loadBufferData(smoothCubeBuffers, smoothCubeData);
+	loadBufferData(cubeFrameBuffers, cubeFrameBlenderObject);
+	loadBufferData(dodecaFrameBuffers, dodecaFrameBlenderObject);
+	loadBufferData(teapotBuffers, teapotObject);
+
+	function loadBufferData(bufferObj, sourceData){
+		bufferObj.vertexPositionBuffer = gl.createBuffer();
+		bufferArrayData(bufferObj.vertexPositionBuffer, sourceData.vertices, sourceData.vertices_len || 3);
+		if (sourceData.uvcoords){
+			bufferObj.vertexTextureCoordBuffer= gl.createBuffer();
+			bufferArrayData(bufferObj.vertexTextureCoordBuffer, sourceData.uvcoords, 2);
+		}
+		if (sourceData.normals){
+			bufferObj.vertexNormalBuffer= gl.createBuffer();
+			bufferArrayData(bufferObj.vertexNormalBuffer, sourceData.normals, 3);
+		}
+		if (sourceData.tangents){
+			bufferObj.vertexTangentBuffer= gl.createBuffer();
+			bufferArrayData(bufferObj.vertexTangentBuffer, sourceData.tangents, 3);
+		}
+		if (sourceData.binormals){
+			bufferObj.vertexBinormalBuffer= gl.createBuffer();
+			bufferArrayData(bufferObj.vertexBinormalBuffer, sourceData.binormals, 3);
+		}
+		bufferObj.vertexIndexBuffer = gl.createBuffer();
+		gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufferObj.vertexIndexBuffer);
+		gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(sourceData.indices), gl.STATIC_DRAW);
+		bufferObj.vertexIndexBuffer.itemSize = 3;
+		bufferObj.vertexIndexBuffer.numItems = sourceData.indices.length;
+	}
+	
+	function loadBlenderExport(meshToLoad){
+		return {
+			vertices: meshToLoad.vertices,
+			normals: meshToLoad.normals,
+			uvcoords: meshToLoad.texturecoords?meshToLoad.texturecoords[0]:false,
+			indices: [].concat.apply([],meshToLoad.faces)	//trick from https://www.youtube.com/watch?v=sM9n73-HiNA t~ 28:30
+		}	
+	};
+}
+
+function bufferArrayData(buffer, arr, size){
+    bufferArrayDataGeneral(buffer, new Float32Array(arr), size);
+}
+function bufferArrayDataGeneral(buffer, arr, size){
+   //console.log("size:" + size);
+   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+   gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
+   buffer.itemSize = size;
+   buffer.numItems = arr.length / size;
+}
+
+var pMatrix = mat4.create();
+var mvMatrix = mat4.create();
+
+var camParams = {near:0.01, far:1000};
+
+function drawScene(frameTime){
+
+    console.log("drawing scene");
+
+    resizecanvas();
+    
+    iterateMechanics(frameTime);
+    requestAnimationFrame(drawScene);
+
+	mat4.perspective(90, gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
+
+    gl.clearColor(1,1,0,1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    
+    var activeShaderProgram = shaderPrograms.simpleColored;
+    gl.useProgram(activeShaderProgram);
+
+    gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,0,0,1);
+
+    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uPMatrix, false, pMatrix);        //set perspective matrix
+
+    mat4.identity(mvMatrix);
+    mat4.translate(mvMatrix,[-1,0,-2]);
+    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+    drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
+
+    mat4.identity(mvMatrix);
+    mat4.translate(mvMatrix,[1,0,-2]);
+    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+    drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
+}
+
+function iterateMechanics(frameTime){
+    //TODO mechanics, controls
+}
+
+
+function drawObjectFromBuffers(bufferObj, shaderProg){
+	prepBuffersForDrawing(bufferObj, shaderProg);
+	drawObjectFromPreppedBuffers(bufferObj, shaderProg);
+}
+function prepBuffersForDrawing(bufferObj, shaderProg){
+	enableDisableAttributes(shaderProg);	//TODO more this to shadersetup!!
+	
+	gl.bindBuffer(gl.ARRAY_BUFFER, bufferObj.vertexPositionBuffer);
+    gl.vertexAttribPointer(shaderProg.attributes.aVertexPosition, bufferObj.vertexPositionBuffer.itemSize, gl.FLOAT, false, 0, 0);
+	
+	if (bufferObj.vertexNormalBuffer && shaderProg.attributes.aVertexNormal){
+		gl.bindBuffer(gl.ARRAY_BUFFER, bufferObj.vertexNormalBuffer);
+		gl.vertexAttribPointer(shaderProg.attributes.aVertexNormal, bufferObj.vertexNormalBuffer.itemSize, gl.FLOAT, false, 0, 0);
+	}
+	if (bufferObj.vertexTangentBuffer && shaderProg.attributes.aVertexTangent){
+		gl.bindBuffer(gl.ARRAY_BUFFER, bufferObj.vertexTangentBuffer);
+		gl.vertexAttribPointer(shaderProg.attributes.aVertexTangent, bufferObj.vertexTangentBuffer.itemSize, gl.FLOAT, false, 0, 0);
+	}
+	if (bufferObj.vertexBinormalBuffer && shaderProg.attributes.aVertexBinormal){
+		gl.bindBuffer(gl.ARRAY_BUFFER, bufferObj.vertexBinormalBuffer);
+		gl.vertexAttribPointer(shaderProg.attributes.aVertexBinormal, bufferObj.vertexBinormalBuffer.itemSize, gl.FLOAT, false, 0, 0);
+	}
+	if (bufferObj.vertexTextureCoordBuffer && shaderProg.attributes.aTextureCoord){
+		gl.bindBuffer(gl.ARRAY_BUFFER, bufferObj.vertexTextureCoordBuffer);
+		gl.vertexAttribPointer(shaderProg.attributes.aTextureCoord, bufferObj.vertexTextureCoordBuffer.itemSize, gl.FLOAT, false, 0, 0);
+		//bind2dTextureIfRequired(texture);
+		gl.uniform1i(shaderProg.uniforms.uSampler, 0);
+	}
+
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufferObj.vertexIndexBuffer);
+
+	//if (shaderProg.uniforms.uPMatrix){
+		gl.uniformMatrix4fv(shaderProg.uniforms.uPMatrix, false, pMatrix);
+	//}
+}
+
+function drawObjectFromPreppedBuffers(bufferObj, shaderProg){
+	if (shaderProg.uniforms.uMVMatrix){
+		gl.uniformMatrix4fv(shaderProg.uniforms.uMVMatrix, false, mvMatrix);
+	}
+	gl.drawElements(gl.TRIANGLES, bufferObj.vertexIndexBuffer.numItems, gl.UNSIGNED_SHORT, 0);
+}
+
+
+var bind2dTextureIfRequired = (function createBind2dTextureIfRequiredFunction(){
+	var currentlyBoundTextures=[];
+	var currentBoundTex;
+	return function(texToBind, texId = gl.TEXTURE0){	//TODO use different texture indices to keep textures loaded?
+								//curently just assuming using tex 0, already set as active texture (is set active texture a fast gl call?)
+		currentBoundTex = currentlyBoundTextures[texId];	//note that ids typically high numbers. gl.TEXTURE0 and so on. seem to be consecutive numbers but don't know if guaranteed.
+		if (texToBind != currentBoundTex){
+			gl.activeTexture(texId);
+			gl.bindTexture(gl.TEXTURE_2D, texToBind);
+			currentlyBoundTextures[texId] = texToBind;
+		}
+	}
+})();
+
+var enableDisableAttributes = (function generateEnableDisableAttributesFunc(){
+	var numEnabled = 0;
+	
+	return function(shaderProg){
+		
+		var numToBeEnabled = shaderProg.numActiveAttribs;
+		if (numToBeEnabled>numEnabled){
+			for (var ii=numEnabled;ii<numToBeEnabled;ii++){
+				gl.enableVertexAttribArray(ii);
+			}
+		}
+		if (numToBeEnabled<numEnabled){
+			for (var ii=numToBeEnabled;ii<numEnabled;ii++){
+				gl.disableVertexAttribArray(ii);
+			}
+		}
+		numEnabled = numToBeEnabled;
+	};
+})();

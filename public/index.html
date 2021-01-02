@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <meta http-equiv='X-UA-Compatible' content='IE=edge'>
+    <title>Page Title</title>
+    <meta name='viewport' content='width=device-width, initial-scale=1'>
+    <link rel="icon" href="data:,">
+    <style>
+        body {
+            margin: 0px;
+            overflow: hidden;
+        }
+    </style>
+    <script src="lib/gl-matrix-min.js"></script>
+    <script src='utils/webgl_utils.js'></script>
+    <script src='utils/fullscreen.js'></script>
+    <script src='utils/shader_loader.js'></script>
+
+    <script src="data/sphere.js"></script>
+    <script src="data/levelCubeData.js"></script>
+    <script src="data/cube-frame-a1-cubeproj.obj.json.js"></script>
+    <script src="data/dodecahedron-frame-cubeproj.obj.json.js"></script>
+    <script src="data/wt_teapot-trimmed.obj.json.js"></script>
+
+    <script src='js/main.js'></script>
+</head>
+<body onload="init()">
+    <canvas id="mycanvas" width="0" height="0">CANVAS TO GO HERE</canvas>
+</body>
+</html>
