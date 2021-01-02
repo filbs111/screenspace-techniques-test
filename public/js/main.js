@@ -163,7 +163,7 @@ function drawScene(frameTime){
     iterateMechanics(frameTime);
     requestAnimationFrame(drawScene);
 
-	mat4.perspective(90, gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
+	mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
 
     gl.clearColor(1,1,0,1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -176,14 +176,25 @@ function drawScene(frameTime){
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uPMatrix, false, pMatrix);        //set perspective matrix
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[-1,0,-2]);
+    mat4.translate(mvMatrix,[-3,0,-5]);
+    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+    drawObjectFromBuffers(dodecaFrameBuffers, activeShaderProgram);
+
+    mat4.identity(mvMatrix);
+    mat4.translate(mvMatrix,[-1,0,-5]);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[1,0,-2]);
+    mat4.translate(mvMatrix,[1,0,-5]);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
+
+    mat4.identity(mvMatrix);
+    mat4.translate(mvMatrix,[3,-0.5,-5]);
+    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+    drawObjectFromBuffers(teapotBuffers, activeShaderProgram);
+
 }
 
 function iterateMechanics(frameTime){
