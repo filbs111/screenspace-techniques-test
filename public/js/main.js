@@ -5,7 +5,7 @@ function init(){
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
     depthTex_ext = gl.getExtension('WEBGL_depth_texture');
 
-    initTextureFramebuffer(rttView);
+    initTextureFramebuffer(rttView, true);
 
     initShaders(shaderPrograms);initShaders=null;
 	// initTexture();
@@ -23,7 +23,7 @@ function init(){
 
 
 function setupScene() {
-	gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
+	//gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
 }
 
 // var texture;
@@ -162,16 +162,22 @@ function drawScene(frameTime){
 
     console.log("drawing scene");
 
-    resizecanvas();
     
     iterateMechanics(frameTime);
     requestAnimationFrame(drawScene);
 
+    resizecanvas();
     
     //draw world scene to offscreen buffer
     gl.bindFramebuffer(gl.FRAMEBUFFER, rttView.framebuffer);
-    setRttSize( rttView, gl.viewportWidth, gl.viewportHeight ); //TODO only on resize
-    gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
+
+    var adjustedViewport = [gl.viewportWidth, gl.viewportHeight];
+    //var adjustedViewport = [ 2*Math.floor(gl.viewportWidth/2),  2*Math.floor(gl.viewportHeight/2)];     //doesnt help
+
+    gl.viewport( 0,0, adjustedViewport[0], adjustedViewport[1] );
+    setRttSize( rttView, adjustedViewport[0], adjustedViewport[1] );
+
+  //  gl.bindFramebuffer(gl.FRAMEBUFFER, rttView.framebuffer);  //doesnt help
     
     mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
     gl.clearColor(1,1,0,1);
@@ -207,8 +213,14 @@ function drawScene(frameTime){
 
     //draw to screen using fullscreen quad
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    //bind2dTextureIfRequired(rttView.texture);
-    bind2dTextureIfRequired(rttView.depthTexture);
+    gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
+
+    bind2dTextureIfRequired(rttView.texture);
+    //bind2dTextureIfRequired(rttView.depthTexture);
+
+    gl.clearColor(0,1,0,1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
 
     activeShaderProgram = shaderPrograms.fullscreenTextured;
     gl.useProgram(activeShaderProgram);
@@ -276,7 +288,8 @@ var bind2dTextureIfRequired = (function createBind2dTextureIfRequiredFunction(){
 	return function(texToBind, texId = gl.TEXTURE0){	//TODO use different texture indices to keep textures loaded?
 								//curently just assuming using tex 0, already set as active texture (is set active texture a fast gl call?)
 		currentBoundTex = currentlyBoundTextures[texId];	//note that ids typically high numbers. gl.TEXTURE0 and so on. seem to be consecutive numbers but don't know if guaranteed.
-		if (texToBind != currentBoundTex){
+		//if (texToBind != currentBoundTex){
+            if (true){
 			gl.activeTexture(texId);
 			gl.bindTexture(gl.TEXTURE_2D, texToBind);
 			currentlyBoundTextures[texId] = texToBind;
@@ -311,22 +324,25 @@ var rttView={};
 
 function setRttSize(view, width, height){	
 	if (view.sizeX == width && view.sizeY == height){return;}	// avoid setting again if same numbers ( has speed impact)
-																	//todo check for memory leak
+                                                                    //todo check for memory leak
+                                                                    
+    console.log("resizing.", arguments)
+
 	view.sizeX = width;
 	view.sizeY = height;
 		
 	view.framebuffer.width = width;
 	view.framebuffer.height = height;	
 	
-	gl.bindTexture(gl.TEXTURE_2D, view.texture);
+    bind2dTextureIfRequired(view.texture);
 	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, view.framebuffer.width, view.framebuffer.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
 	
-	gl.bindTexture(gl.TEXTURE_2D, view.depthTexture);
+    bind2dTextureIfRequired(view.depthTexture);
 	gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, view.framebuffer.width, view.framebuffer.height, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT , null);	//can use gl.UNSIGNED_BYTE , gl.UNSIGNED_SHORT here but get depth fighting (though only on spaceship) gl.UNSIGNED_INT stops z-fighting, could use WEBGL_depth_texture UNSIGNED_INT_24_8_WEBGL .
 	//note that possibly gl.UNSIGNED_INT might help z-fighting without needing to do custom depth writing.
 	
-	gl.bindTexture(gl.TEXTURE_2D, null);
-	
+    bind2dTextureIfRequired(null);
+    
 	var renderbuffer = gl.createRenderbuffer();
 	gl.bindRenderbuffer(gl.RENDERBUFFER, renderbuffer);
 	gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, view.framebuffer.width, view.framebuffer.height); // TODO what is difference gl.DEPTH_COMPONENT, gl.DEPTH_COMPONENT16 ?
