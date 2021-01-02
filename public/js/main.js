@@ -1,6 +1,10 @@
 var shaderPrograms={};
 
 function init(){
+
+    var gui = new dat.GUI();
+    gui.add(guiParams, "draw", ["rgb", "depth"]);
+
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
     depthTex_ext = gl.getExtension('WEBGL_depth_texture');
@@ -157,6 +161,10 @@ var mvMatrix = mat4.create();
 
 var camParams = {near:3, far:7};
 
+var guiParams={
+    draw:"rgb"
+}
+
 function drawScene(frameTime){
     var activeShaderProgram;
 
@@ -215,8 +223,15 @@ function drawScene(frameTime){
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
 
-    bind2dTextureIfRequired(rttView.texture);
-    //bind2dTextureIfRequired(rttView.depthTexture);
+    switch (guiParams.draw){
+        case "rgb":
+            bind2dTextureIfRequired(rttView.texture);
+            break;
+        case "depth":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            break;
+    }
+
 
     gl.clearColor(0,1,0,1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
