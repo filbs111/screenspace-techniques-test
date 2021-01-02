@@ -2,7 +2,10 @@ var shaderPrograms={};
 
 function init(){
     initGL();
+    fragDepth_ext = gl.getExtension('EXT_frag_depth');
     depthTex_ext = gl.getExtension('WEBGL_depth_texture');
+
+    initTextureFramebuffer(rttView);
 
     initShaders(shaderPrograms);initShaders=null;
 	// initTexture();
@@ -152,9 +155,10 @@ function bufferArrayDataGeneral(buffer, arr, size){
 var pMatrix = mat4.create();
 var mvMatrix = mat4.create();
 
-var camParams = {near:0.01, far:1000};
+var camParams = {near:3, far:7};
 
 function drawScene(frameTime){
+    var activeShaderProgram;
 
     console.log("drawing scene");
 
@@ -163,12 +167,17 @@ function drawScene(frameTime){
     iterateMechanics(frameTime);
     requestAnimationFrame(drawScene);
 
-	mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
-
+    
+    //draw world scene to offscreen buffer
+    gl.bindFramebuffer(gl.FRAMEBUFFER, rttView.framebuffer);
+    setRttSize( rttView, gl.viewportWidth, gl.viewportHeight ); //TODO only on resize
+    gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
+    
+    mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
     gl.clearColor(1,1,0,1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     
-    var activeShaderProgram = shaderPrograms.simpleColored;
+    activeShaderProgram = shaderPrograms.simpleColored;
     gl.useProgram(activeShaderProgram);
 
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,0,0,1);
@@ -195,9 +204,24 @@ function drawScene(frameTime){
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(teapotBuffers, activeShaderProgram);
 
+
+    //draw to screen using fullscreen quad
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    //bind2dTextureIfRequired(rttView.texture);
+    bind2dTextureIfRequired(rttView.depthTexture);
+
+    activeShaderProgram = shaderPrograms.fullscreenTextured;
+    gl.useProgram(activeShaderProgram);
+
+    gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
+    enableDisableAttributes(activeShaderProgram);
+
+    drawObjectFromBuffers(fsBuffers, activeShaderProgram);
 }
 
 function iterateMechanics(frameTime){
+    
+
     //TODO mechanics, controls
 }
 
@@ -279,3 +303,66 @@ var enableDisableAttributes = (function generateEnableDisableAttributesFunc(){
 		numEnabled = numToBeEnabled;
 	};
 })();
+
+
+
+//from http://learningwebgl.com/blog/?p=1786
+var rttView={};
+
+function setRttSize(view, width, height){	
+	if (view.sizeX == width && view.sizeY == height){return;}	// avoid setting again if same numbers ( has speed impact)
+																	//todo check for memory leak
+	view.sizeX = width;
+	view.sizeY = height;
+		
+	view.framebuffer.width = width;
+	view.framebuffer.height = height;	
+	
+	gl.bindTexture(gl.TEXTURE_2D, view.texture);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, view.framebuffer.width, view.framebuffer.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+	
+	gl.bindTexture(gl.TEXTURE_2D, view.depthTexture);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, view.framebuffer.width, view.framebuffer.height, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT , null);	//can use gl.UNSIGNED_BYTE , gl.UNSIGNED_SHORT here but get depth fighting (though only on spaceship) gl.UNSIGNED_INT stops z-fighting, could use WEBGL_depth_texture UNSIGNED_INT_24_8_WEBGL .
+	//note that possibly gl.UNSIGNED_INT might help z-fighting without needing to do custom depth writing.
+	
+	gl.bindTexture(gl.TEXTURE_2D, null);
+	
+	var renderbuffer = gl.createRenderbuffer();
+	gl.bindRenderbuffer(gl.RENDERBUFFER, renderbuffer);
+	gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, view.framebuffer.width, view.framebuffer.height); // TODO what is difference gl.DEPTH_COMPONENT, gl.DEPTH_COMPONENT16 ?
+
+//	gl.bindFramebuffer(gl.FRAMEBUFFER, view.framebuffer);
+	
+	gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, view.texture, 0);
+	gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, view.depthTexture, 0);
+	//gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, renderbuffer);
+	
+	gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+//	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+
+function initTextureFramebuffer(view, useNearestFiltering) {
+	var filterType = useNearestFiltering ? gl.NEAREST : gl.LINEAR;
+	view.framebuffer = gl.createFramebuffer();
+
+	view.texture = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, view.texture);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filterType);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filterType);
+	//gl.generateMipmap(gl.TEXTURE_2D);
+	
+	view.depthTexture = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, view.depthTexture);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	
+	gl.bindFramebuffer(gl.FRAMEBUFFER, view.framebuffer);
+	setRttSize( view, 512, 512);	//overwritten right away, so little point having here.
+	
+}
