@@ -104,7 +104,8 @@ function initShaders(shaderProgs){
 	var initShaderTimeStart = performance.now();
 	var shaderProgNoVariationsList = {
 		fullscreenTextured:["fullscreen-vs", "fullscreen-fs"],
-		simpleColored:["simple-vs","colored-fs"]
+		simpleColored:["simple-vs","colored-fs"],
+		rgbPlanes:["pos-passthru-vs","rgb-planes-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{

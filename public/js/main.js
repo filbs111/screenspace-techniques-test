@@ -191,10 +191,10 @@ function drawScene(frameTime){
     gl.clearColor(1,1,0,1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     
-    activeShaderProgram = shaderPrograms.simpleColored;
+    activeShaderProgram = shaderPrograms.rgbPlanes;
     gl.useProgram(activeShaderProgram);
 
-    gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,0,0,1);
+    gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uPMatrix, false, pMatrix);        //set perspective matrix
 
