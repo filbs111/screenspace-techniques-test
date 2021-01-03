@@ -105,7 +105,8 @@ function initShaders(shaderProgs){
 	var shaderProgNoVariationsList = {
 		fullscreenTextured:["fullscreen-vs", "fullscreen-fs"],
 		simpleColored:["simple-vs","colored-fs"],
-		rgbPlanes:["pos-passthru-vs","rgb-planes-fs"]
+		rgbPlanes:["pos-passthru-vs","rgb-planes-fs"],
+		reproject:["fullscreen-vs","rgb-planes-recalc-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{

@@ -3,7 +3,7 @@ var shaderPrograms={};
 function init(){
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "depth"]);
+    gui.add(guiParams, "draw", ["rgb", "reproject", "depth"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -159,10 +159,10 @@ function bufferArrayDataGeneral(buffer, arr, size){
 var pMatrix = mat4.create();
 var mvMatrix = mat4.create();
 
-var camParams = {near:3, far:7};
+var camParams = {near:2, far:7};
 
 var guiParams={
-    draw:"rgb"
+    draw:"reproject"
 }
 
 function drawScene(frameTime){
@@ -196,20 +196,18 @@ function drawScene(frameTime){
 
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
-    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uPMatrix, false, pMatrix);        //set perspective matrix
-
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[-3,0,-5]);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(dodecaFrameBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[-1,0,-5]);
+    mat4.translate(mvMatrix,[-1,0,-4]);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[1,0,-5]);
+    mat4.translate(mvMatrix,[1,0,-4]);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
 
@@ -226,18 +224,21 @@ function drawScene(frameTime){
     switch (guiParams.draw){
         case "rgb":
             bind2dTextureIfRequired(rttView.texture);
+            activeShaderProgram = shaderPrograms.fullscreenTextured;
+            break;
+        case "reproject":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            activeShaderProgram = shaderPrograms.reproject;
             break;
         case "depth":
             bind2dTextureIfRequired(rttView.depthTexture);
+            activeShaderProgram = shaderPrograms.fullscreenTextured;
             break;
     }
-
 
     gl.clearColor(0,1,0,1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-
-    activeShaderProgram = shaderPrograms.fullscreenTextured;
     gl.useProgram(activeShaderProgram);
 
     gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
@@ -284,9 +285,9 @@ function prepBuffersForDrawing(bufferObj, shaderProg){
 
 	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufferObj.vertexIndexBuffer);
 
-	//if (shaderProg.uniforms.uPMatrix){
+	if (shaderProg.uniforms.uPMatrix){
 		gl.uniformMatrix4fv(shaderProg.uniforms.uPMatrix, false, pMatrix);
-	//}
+	}
 }
 
 function drawObjectFromPreppedBuffers(bufferObj, shaderProg){
