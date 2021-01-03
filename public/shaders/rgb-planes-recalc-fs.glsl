@@ -27,11 +27,15 @@ void main(void) {
                                     //rather than entire pMatrix. (vec2?)
     float trueDepth = uPMatrix[3][2] / ( depthVal * uPMatrix[2][3] - uPMatrix[2][2]);
 
-    vec3 scaledCoord = 10.0*vec3(trueDepth);
+    vec2 modifiedTexCoord = vec2( 1.0/uPMatrix[0][0], 1.0/uPMatrix[1][1]) * (vTextureCoord*2.0 - vec2(1.0));    //map from 0 to 1 to -1 to 1, then mult by camera matrix
+    vec3 screenDirection = vec3( modifiedTexCoord, 1.0);
+    vec3 scaledCoord = 10.0*screenDirection*trueDepth;
+
+//    vec3 scaledCoord = 10.0*vec3(trueDepth);
 
     vec3 rgbPlanes = abs(scaledCoord - floor(scaledCoord) - 0.5);
     rgbPlanes*=5.0;    //will auto clamp. want mostly white with CMY lines
 
     gl_FragColor = vec4(1.0-rgbPlanes,1.0);
-    gl_FragColor.xy=vec2(0.0);    //just show blue for easy comparision to non reprojected
+//    gl_FragColor.xy=vec2(0.0);    //just show blue for easy comparision to non reprojected
 }
