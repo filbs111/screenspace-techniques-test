@@ -3,7 +3,7 @@ var shaderPrograms={};
 function init(){
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "reproject", "depth"]);
+    gui.add(guiParams, "draw", ["rgb", "reproject", "depth", "recalcdepth"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -243,6 +243,10 @@ function drawScene(frameTime){
         case "depth":
             bind2dTextureIfRequired(rttView.depthTexture);
             activeShaderProgram = shaderPrograms.fullscreenTextured;
+            break;
+        case "recalcdepth":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            activeShaderProgram = shaderPrograms.recalcdepth;
             break;
     }
 
