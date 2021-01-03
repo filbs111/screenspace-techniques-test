@@ -227,7 +227,7 @@ function drawScene(frameTime){
     prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
     for (var ii=0;ii<4;ii++){
         mat4.identity(mvMatrix);
-        mat4.translate(mvMatrix,[-6,-2,-2-3*ii]);
+        mat4.translate(mvMatrix,[-6,-2.5,-2-3*ii]);
         for (var jj=0;jj<5;jj++){
             drawObjectFromPreppedBuffers(cubeBuffers,activeShaderProgram);
             mat4.translate(mvMatrix,[3,0,0]);

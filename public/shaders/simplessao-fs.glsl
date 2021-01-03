@@ -32,13 +32,21 @@ float checkWorldPointVsDepth(in vec3 worldPoint){
     float depthBufVal = texture2D(uSampler, screenCoords.xy).r;
     //return step(0.0, depthBufVal-screenCoords.z); //dark haloing because assume space behind objects is filled
 
+    //get real depth for this depth buffer value.
+    float trueDepth = uPMatrix[3][2] / ( (depthBufVal*2.0-1.0)* uPMatrix[2][3] - uPMatrix[2][2]);
+
     //anti haloing. really this (exponential decay) should be in linear/world space, but "raw" depthbuffer values may work OK.
    
-    float difference = depthBufVal-screenCoords.z;
+    // float difference = depthBufVal-screenCoords.z;
+    float difference = trueDepth-worldPoint.z;
+    difference = -difference;
+
+    //return step(0.0, difference); 
+
     // return 1.0-(step(0.0, -difference)*exp(10.0*difference));
             //light haloing because assumes won't be in shadow if unknown. might work OK if sample in direction of surface normal
 
-    return 1.0-(step(0.0, -difference)*(0.5+0.5*exp(40.0*difference)));
+    return 1.0-(step(0.0, -difference)*(0.5+0.5*exp(5.0*difference)));
             //gray haloing. should work for flat (50% occluded using non-normal aligned samples) background objects where pointing direction
             //is aligned with surface normal. TODO make more accurate estimate (assuming flat surface).
 
@@ -61,5 +69,5 @@ void main(void) {
     }
     total/=64.0;
 
-    gl_FragColor = vec4( total, 0.0, 0.0, 1.0);
+    gl_FragColor = vec4( vec3(total), 1.0);
 }
