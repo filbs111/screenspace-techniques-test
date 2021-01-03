@@ -46,7 +46,7 @@ float checkWorldPointVsDepth(in vec3 worldPoint){
     // return 1.0-(step(0.0, -difference)*exp(10.0*difference));
             //light haloing because assumes won't be in shadow if unknown. might work OK if sample in direction of surface normal
 
-    return 1.0-(step(0.0, -difference)*(0.5+0.5*exp(5.0*difference)));
+    return 1.0-(smoothstep(-0.02, 0.02, -difference)*(0.5+0.5*exp(5.0*difference)));
             //gray haloing. should work for flat (50% occluded using non-normal aligned samples) background objects where pointing direction
             //is aligned with surface normal. TODO make more accurate estimate (assuming flat surface).
 
