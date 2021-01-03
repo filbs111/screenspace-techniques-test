@@ -53,7 +53,8 @@ float checkWorldPointVsDepth(in vec3 worldPoint){
 }
 
 void main(void) {
-    vec3 worldCoords = worldCoordsFromScreen(vec3(vTextureCoord, texture2D(uSampler, vTextureCoord).r));
+    float initialDepth = texture2D(uSampler, vTextureCoord).r;
+    vec3 worldCoords = worldCoordsFromScreen(vec3(vTextureCoord, initialDepth));
     
     //simple 3d grid of samples, uniformly weighted.
     float total=0.0;
@@ -69,5 +70,8 @@ void main(void) {
     }
     total/=64.0;
 
-    gl_FragColor = vec4( vec3(total), 1.0);
+    //gl_FragColor = vec4( vec3(total), 1.0);
+
+    vec3 falseColor = vec3(initialDepth, 0.5, 1.0-initialDepth);    //to help discern foreground/background objects
+    gl_FragColor = vec4( vec3(total)*falseColor, 1.0);
 }
