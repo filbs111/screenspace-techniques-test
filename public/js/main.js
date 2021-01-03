@@ -159,7 +159,7 @@ function bufferArrayDataGeneral(buffer, arr, size){
 var pMatrix = mat4.create();
 var mvMatrix = mat4.create();
 
-var camParams = {near:2, far:7};
+var camParams = {near:2, far:13};
 
 var guiParams={
     draw:"reproject"
@@ -216,6 +216,16 @@ function drawScene(frameTime){
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(teapotBuffers, activeShaderProgram);
 
+    //draw an array of cubes
+    prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
+    for (var ii=0;ii<4;ii++){
+        mat4.identity(mvMatrix);
+        mat4.translate(mvMatrix,[-6,-2,-2-3*ii]);
+        for (var jj=0;jj<5;jj++){
+            drawObjectFromPreppedBuffers(cubeBuffers,activeShaderProgram);
+            mat4.translate(mvMatrix,[3,0,0]);
+        }
+    }
 
     //draw to screen using fullscreen quad
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
