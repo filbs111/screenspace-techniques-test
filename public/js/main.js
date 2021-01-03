@@ -3,7 +3,7 @@ var shaderPrograms={};
 function init(){
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "reproject", "depth", "recalcdepth"]);
+    gui.add(guiParams, "draw", ["rgb", "reproject", "depth", "recalcdepth","simplessao"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -162,7 +162,7 @@ var mvMatrix = mat4.create();
 var camParams = {near:2, far:13};
 
 var guiParams={
-    draw:"reproject"
+    draw:"simplessao"
 }
 
 function drawScene(frameTime){
@@ -247,6 +247,10 @@ function drawScene(frameTime){
         case "recalcdepth":
             bind2dTextureIfRequired(rttView.depthTexture);
             activeShaderProgram = shaderPrograms.recalcdepth;
+            break;
+        case "simplessao":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            activeShaderProgram = shaderPrograms.simplessao;
             break;
     }
 
