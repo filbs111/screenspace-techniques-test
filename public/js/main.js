@@ -196,23 +196,30 @@ function drawScene(frameTime){
 
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
+    var rotatePeriod = 1000.0/0.1;
+    var cosmeticSpin = (Date.now() % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
+
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[-3,0,-5]);
+    mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(dodecaFrameBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[-1,0,-4]);
+    mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[1,0,-4]);
+    mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[3,-0.5,-5]);
+    mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(teapotBuffers, activeShaderProgram);
 
