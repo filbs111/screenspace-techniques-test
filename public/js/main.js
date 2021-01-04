@@ -1,6 +1,9 @@
 var shaderPrograms={};
 
 function init(){
+    stats = new Stats();
+	stats.showPanel( 0 ); // 0: fps, 1: ms, 2: mb, 3+: custom
+	document.body.appendChild( stats.dom );
 
     var gui = new dat.GUI();
     gui.add(guiParams, "draw", ["rgb", "reproject", "depth", "recalcdepth","simplessao"]);
@@ -165,6 +168,7 @@ var guiParams={
     draw:"simplessao"
 }
 
+var stats;
 function drawScene(frameTime){
     var activeShaderProgram;
 
@@ -173,6 +177,8 @@ function drawScene(frameTime){
     
     iterateMechanics(frameTime);
     requestAnimationFrame(drawScene);
+    stats.end();
+	stats.begin();
 
     resizecanvas();
     
