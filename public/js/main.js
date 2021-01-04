@@ -6,11 +6,12 @@ function init(){
 	document.body.appendChild( stats.dom );
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao"]);
+    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
     depthTex_ext = gl.getExtension('WEBGL_depth_texture');
+    stdDerivs_ext = gl.getExtension('OES_standard_derivatives');
 
     initTextureFramebuffer(rttView, true);
 
@@ -271,6 +272,10 @@ function drawScene(frameTime){
         case "simplessao":
             bind2dTextureIfRequired(rttView.depthTexture);
             activeShaderProgram = shaderPrograms.simplessao;
+            break;
+        case "stdderivnorms":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            activeShaderProgram = shaderPrograms.stdderivnorms;
             break;
     }
 
