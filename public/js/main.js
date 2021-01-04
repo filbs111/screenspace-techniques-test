@@ -6,7 +6,7 @@ function init(){
 	document.body.appendChild( stats.dom );
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "reproject", "depth", "recalcdepth","simplessao"]);
+    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -202,6 +202,12 @@ function drawScene(frameTime){
 
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
+    //use different shader to draw normals as colours
+    if (guiParams.draw == "shownormals"){
+        activeShaderProgram = shaderPrograms.shownormals;
+        gl.useProgram(activeShaderProgram);
+    }
+
     var rotatePeriod = 1000.0/0.1;
     var cosmeticSpin = (Date.now() % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
 
@@ -246,6 +252,7 @@ function drawScene(frameTime){
 
     switch (guiParams.draw){
         case "rgb":
+        case "shownormals":
             bind2dTextureIfRequired(rttView.texture);
             activeShaderProgram = shaderPrograms.fullscreenTextured;
             break;

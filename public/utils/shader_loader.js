@@ -108,7 +108,8 @@ function initShaders(shaderProgs){
 		rgbPlanes:["pos-passthru-vs","rgb-planes-fs"],
 		reproject:["fullscreen-vs","rgb-planes-recalc-fs"],
 		recalcdepth:["fullscreen-vs","recalcdepth-fs"],
-		simplessao:["fullscreen-vs","simplessao-fs"]
+		simplessao:["fullscreen-vs","simplessao-fs"],
+		shownormals:["normals-vs","normals-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
