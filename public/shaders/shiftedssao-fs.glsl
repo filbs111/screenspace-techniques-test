@@ -92,6 +92,5 @@ void main(void) {
     total/=64.0;
 
     //gl_FragColor = vec4( vec3(total), 1.0);
-
     gl_FragColor = vec4( vec3(0.9*total - 0.05*surfNorm.y - 0.02*surfNorm.x), 1.0);
 }

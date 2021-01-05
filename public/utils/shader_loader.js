@@ -111,7 +111,8 @@ function initShaders(shaderProgs){
 		simplessao:["fullscreen-vs","simplessao-fs"],
 		shownormals:["normals-vs","normals-fs"],
 		stdderivnorms:["fullscreen-vs","stdderivnormals-fs"],
-		shiftedssao:["fullscreen-vs","shiftedssao-fs"]
+		shiftedssao:["fullscreen-vs","shiftedssao-fs"],
+		shiftedssaoGeomnorms:["fullscreen-vs","shiftedssao-geomnorms-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{

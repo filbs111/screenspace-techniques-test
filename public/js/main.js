@@ -6,7 +6,7 @@ function init(){
 	document.body.appendChild( stats.dom );
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms","shiftedssao"]);
+    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms","shiftedssao","shiftedssao-geomnorms"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -195,7 +195,7 @@ function drawScene(frameTime){
   //  gl.bindFramebuffer(gl.FRAMEBUFFER, rttView.framebuffer);  //doesnt help
     
     mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
-    gl.clearColor(1,1,0,1);
+    gl.clearColor(0.5,0.5,1,1); //match normal color for surface facing camera
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     
     activeShaderProgram = shaderPrograms.rgbPlanes;
@@ -204,7 +204,7 @@ function drawScene(frameTime){
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
     //use different shader to draw normals as colours
-    if (guiParams.draw == "shownormals"){
+    if (guiParams.draw == "shownormals" || guiParams.draw == "shiftedssao-geomnorms"){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
@@ -281,6 +281,11 @@ function drawScene(frameTime){
             bind2dTextureIfRequired(rttView.depthTexture);
             activeShaderProgram = shaderPrograms.shiftedssao;
             break;
+        case "shiftedssao-geomnorms":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
+            activeShaderProgram = shaderPrograms.shiftedssaoGeomnorms;
+            break;
     }
 
     gl.clearColor(0,1,0,1);
@@ -290,6 +295,10 @@ function drawScene(frameTime){
 
     gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
     enableDisableAttributes(activeShaderProgram);
+
+    if (activeShaderProgram.uniforms.uSamplerNorms){
+        gl.uniform1i(activeShaderProgram.uniforms.uSamplerNorms, 1);
+    }
 
     if (activeShaderProgram.uniforms.uScreenDelta){
         gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
