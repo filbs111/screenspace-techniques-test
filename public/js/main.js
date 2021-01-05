@@ -287,6 +287,10 @@ function drawScene(frameTime){
     gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
     enableDisableAttributes(activeShaderProgram);
 
+    if (activeShaderProgram.uniforms.uScreenDelta){
+        gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
+    }
+
     drawObjectFromBuffers(fsBuffers, activeShaderProgram);
 }
 
