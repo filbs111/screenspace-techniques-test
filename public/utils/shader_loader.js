@@ -110,7 +110,8 @@ function initShaders(shaderProgs){
 		recalcdepth:["fullscreen-vs","recalcdepth-fs"],
 		simplessao:["fullscreen-vs","simplessao-fs"],
 		shownormals:["normals-vs","normals-fs"],
-		stdderivnorms:["fullscreen-vs","stdderivnormals-fs"]
+		stdderivnorms:["fullscreen-vs","stdderivnormals-fs"],
+		shiftedssao:["fullscreen-vs","shiftedssao-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
