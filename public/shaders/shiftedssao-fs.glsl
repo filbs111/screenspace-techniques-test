@@ -93,6 +93,5 @@ void main(void) {
 
     //gl_FragColor = vec4( vec3(total), 1.0);
 
-    vec3 falseColor = vec3(initialDepth, 0.5, 1.0-initialDepth);    //to help discern foreground/background objects
-    gl_FragColor = vec4( vec3(total)*falseColor, 1.0);
+    gl_FragColor = vec4( vec3(0.9*total - 0.05*surfNorm.y - 0.02*surfNorm.x), 1.0);
 }
