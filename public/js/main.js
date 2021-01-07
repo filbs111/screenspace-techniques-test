@@ -6,7 +6,8 @@ function init(){
 	document.body.appendChild( stats.dom );
 
     var gui = new dat.GUI();
-    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms","shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither"]);
+    gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms",
+    "shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -204,7 +205,8 @@ function drawScene(frameTime){
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
     //use different shader to draw normals as colours
-    if (guiParams.draw == "shownormals" || guiParams.draw == "shiftedssao-geomnorms" || guiParams.draw == "shiftedssao-geomnorms-dither"){
+    if (guiParams.draw == "shownormals" || guiParams.draw == "shiftedssao-geomnorms" || 
+    guiParams.draw == "shiftedssao-geomnorms-dither" || guiParams.draw == "shiftedssao-geomnorms-dither-ball"){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
@@ -290,6 +292,11 @@ function drawScene(frameTime){
             bind2dTextureIfRequired(rttView.depthTexture);
             bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
             activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsDither;
+            break;
+        case "shiftedssao-geomnorms-dither-ball":
+            bind2dTextureIfRequired(rttView.depthTexture);
+            bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
+            activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsDitherBall;
             break;
     }
 
