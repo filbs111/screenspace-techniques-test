@@ -112,7 +112,8 @@ function initShaders(shaderProgs){
 		shownormals:["normals-vs","normals-fs"],
 		stdderivnorms:["fullscreen-vs","stdderivnormals-fs"],
 		shiftedssao:["fullscreen-vs","shiftedssao-fs"],
-		shiftedssaoGeomnorms:["fullscreen-vs","shiftedssao-geomnorms-fs"]
+		shiftedssaoGeomnorms:["fullscreen-vs","shiftedssao-geomnorms-fs"],
+		shiftedssaoGeomnormsDither:["fullscreen-vs","shiftedssao-geomnorms-dither-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
