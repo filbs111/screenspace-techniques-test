@@ -213,37 +213,37 @@ function drawScene(frameTime){
     var cosmeticSpin = (Date.now() % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[-3,0,-4.5]);
+    mat4.translate(mvMatrix,[-3,-0.75,-4.5]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(dodecaFrameBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[-1,0,-4]);
+    mat4.translate(mvMatrix,[-1,-0.5,-4]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[3,0,-5.5]);
+    mat4.translate(mvMatrix,[3,-0.5,-5.5]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
 
     mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[1,-1,-3.5]);
+    mat4.translate(mvMatrix,[1,-1.55,-4]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(teapotBuffers, activeShaderProgram);
 
     //draw an array of cubes
     prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
-    for (var ii=0;ii<4;ii++){
+    for (var ii=0;ii<5;ii++){
         mat4.identity(mvMatrix);
-        mat4.translate(mvMatrix,[-6,-2.5,-2-3*ii]);
-        for (var jj=0;jj<5;jj++){
+        mat4.translate(mvMatrix,[-6,-2.5,-2-2.3*ii]);
+        for (var jj=0;jj<6;jj++){
             drawObjectFromPreppedBuffers(cubeBuffers,activeShaderProgram);
-            mat4.translate(mvMatrix,[3,0,0]);
+            mat4.translate(mvMatrix,[2.4,0,0]);
         }
     }
 
