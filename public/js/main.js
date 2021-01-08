@@ -206,9 +206,8 @@ function drawScene(frameTime){
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
     //use different shader to draw normals as colours
-    if (guiParams.draw == "shownormals" || guiParams.draw == "shiftedssao-geomnorms" || 
-	guiParams.draw == "shiftedssao-geomnorms-dither" || guiParams.draw == "shiftedssao-geomnorms-dither-ball" ||
-	guiParams.draw == "shiftedssao-geomnorms-dither-ball2"){
+    if (["shownormals","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
+	"shiftedssao-geomnorms-dither-ball2"].includes(guiParams.draw)){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
