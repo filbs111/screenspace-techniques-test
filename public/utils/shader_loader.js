@@ -115,7 +115,8 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnorms:["fullscreen-vs","shiftedssao-geomnorms-fs"],
 		shiftedssaoGeomnormsDither:["fullscreen-vs","shiftedssao-geomnorms-dither-fs"],
 		shiftedssaoGeomnormsDitherBall:["fullscreen-vs","shiftedssao-geomnorms-dither-ball-fs"],
-		shiftedssaoGeomnormsDitherBall2:["fullscreen-vs","shiftedssao-geomnorms-dither-ball2-fs"]
+		shiftedssaoGeomnormsDitherBall2:["fullscreen-vs","shiftedssao-geomnorms-dither-ball2-fs"],
+		shiftedssaoGeomnormsDitherBall3:["fullscreen-vs","shiftedssao-geomnorms-dither-ball3-fs"]
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
