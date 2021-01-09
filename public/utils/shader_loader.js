@@ -116,7 +116,9 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnormsDither:["fullscreen-vs","shiftedssao-geomnorms-dither-fs"],
 		shiftedssaoGeomnormsDitherBall:["fullscreen-vs","shiftedssao-geomnorms-dither-ball-fs"],
 		shiftedssaoGeomnormsDitherBall2:["fullscreen-vs","shiftedssao-geomnorms-dither-ball2-fs"],
-		shiftedssaoGeomnormsDitherBall3:["fullscreen-vs","shiftedssao-geomnorms-dither-ball3-fs"]
+		shiftedssaoGeomnormsDitherBall3:["fullscreen-vs","shiftedssao-geomnorms-dither-ball3-fs"],
+		shiftedssaoGeomnormsDitherBall4:["fullscreen-vs","shiftedssao-geomnorms-dither-ball4-fs"],	//random hemisphere
+		shiftedssaoGeomnormsDitherBall5:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-fs"],	//spiral on hemisphere, random rotation about normal
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
