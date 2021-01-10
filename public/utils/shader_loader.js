@@ -119,7 +119,8 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnormsDitherBall3:["fullscreen-vs","shiftedssao-geomnorms-dither-ball3-fs"],
 		shiftedssaoGeomnormsDitherBall4:["fullscreen-vs","shiftedssao-geomnorms-dither-ball4-fs"],	//random hemisphere
 		shiftedssaoGeomnormsDitherBall5:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-fs"],	//spiral on hemisphere, random rotation about normal
-	
+		shiftedssaoGeomnormsDitherBall5Rays:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-rays-fs"],
+
 		//used after AO pass to smooth out noise
 		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
 		bilateralBoxblur:["fullscreen-vs","fullscreen-bilateral-boxblur-fs"], //bilateral box filtering using image color distance
