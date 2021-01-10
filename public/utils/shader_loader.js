@@ -122,7 +122,7 @@ function initShaders(shaderProgs){
 	
 		//used after AO pass to smooth out noise
 		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
-		// bilateralBox:["fullscreen-vs","fullscreen-bilateral-fs"], //bilateral box filtering using image distance
+		bilateralBoxblur:["fullscreen-vs","fullscreen-bilateral-boxblur-fs"], //bilateral box filtering using image color distance
 			//TODO bilateral filter using normals and depth for difference vector
 	};
 

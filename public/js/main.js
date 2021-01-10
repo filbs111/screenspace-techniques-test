@@ -10,7 +10,7 @@ function init(){
 	"shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
 	"shiftedssao-geomnorms-dither-ball5"]);
-	gui.add(guiParams, "draw2",["copy", "boxblur"]);
+	gui.add(guiParams, "draw2",["copy", "boxblur", "bilateral-boxblur"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -356,6 +356,10 @@ function drawScene(frameTime){
 		case "boxblur":
 			bind2dTextureIfRequired(blurView.texture);
 			activeShaderProgram = shaderPrograms.fullscreenBoxblur;
+			break;
+		case "bilateral-boxblur":
+			bind2dTextureIfRequired(blurView.texture);
+			activeShaderProgram = shaderPrograms.bilateralBoxblur;
 			break;
 	}
 
