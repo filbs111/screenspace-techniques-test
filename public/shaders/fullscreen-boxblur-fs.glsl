@@ -1,6 +1,7 @@
 precision mediump float;
 uniform vec2 uScreenDelta;
 uniform sampler2D uSampler;
+uniform float uInvGamma;
 varying vec2 vTextureCoord;
 
 void main(void) {
@@ -14,5 +15,5 @@ void main(void) {
     }
     inputColor/=25.0;
 
-    gl_FragColor = vec4( vec3(inputColor), 1.0);
+    gl_FragColor = vec4( pow(vec3(inputColor),vec3(uInvGamma)), 1.0);
 }

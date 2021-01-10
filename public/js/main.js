@@ -11,6 +11,7 @@ function init(){
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
 	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-rays"]);
 	gui.add(guiParams, "draw2",["copy", "boxblur", "bilateral-boxblur"]);
+	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -175,7 +176,8 @@ var camParams = {near:2, far:13};
 
 var guiParams={
 	draw:"simplessao",
-	draw2:"copy"
+	draw2:"copy",
+	gamma:2.2
 }
 
 var stats;
@@ -219,6 +221,10 @@ function drawScene(frameTime){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
+
+	if (activeShaderProgram.uniforms.uInvGamma){
+		gl.uniform1f(activeShaderProgram.uniforms.uInvGamma, 1);	// use linear until final output
+	}
 
     var rotatePeriod = 1000.0/0.03;
     var cosmeticSpin = (Date.now() % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
@@ -356,6 +362,10 @@ function drawScene(frameTime){
 
     gl.useProgram(activeShaderProgram);
 
+	if (activeShaderProgram.uniforms.uInvGamma){
+		gl.uniform1f(activeShaderProgram.uniforms.uInvGamma, 1);	// use linear until final output
+	}
+
     gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
     enableDisableAttributes(activeShaderProgram);
 
@@ -391,7 +401,11 @@ function drawScene(frameTime){
 	gl.clearColor(0,1,0,1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    gl.useProgram(activeShaderProgram);
+	gl.useProgram(activeShaderProgram);
+	
+	if (activeShaderProgram.uniforms.uInvGamma){
+		gl.uniform1f(activeShaderProgram.uniforms.uInvGamma, 1/guiParams.gamma);
+	}
 
 	gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
 	enableDisableAttributes(activeShaderProgram);

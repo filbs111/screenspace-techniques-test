@@ -1,8 +1,10 @@
 precision mediump float;
 	
-varying vec2 vTextureCoord;
 uniform sampler2D uSampler;
+uniform float uInvGamma;
+varying vec2 vTextureCoord;
 
 void main(void) {
-    gl_FragColor = texture2D(uSampler, vTextureCoord); // + vec4(0.0,0.0,1.0,0.0); //add to check is rendering via this route
+    vec3 inputColor = texture2D(uSampler, vTextureCoord).xyz;
+    gl_FragColor = vec4( pow(vec3(inputColor),vec3(uInvGamma)), 1.0);
 }
