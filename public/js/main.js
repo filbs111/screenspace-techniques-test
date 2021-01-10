@@ -9,8 +9,8 @@ function init(){
     gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms",
 	"shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
-	"shiftedssao-geomnorms-dither-ball5",
-	"boxblur"]);
+	"shiftedssao-geomnorms-dither-ball5"]);
+	gui.add(guiParams, "draw2",["copy", "boxblur"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -18,6 +18,7 @@ function init(){
     stdDerivs_ext = gl.getExtension('OES_standard_derivatives');
 
     initTextureFramebuffer(rttView, true);
+    initTextureFramebuffer(blurView, true);
 
     initShaders(shaderPrograms);initShaders=null;
 	// initTexture();
@@ -170,7 +171,8 @@ var mvMatrix = mat4.create();
 var camParams = {near:2, far:13};
 
 var guiParams={
-    draw:"simplessao"
+	draw:"simplessao",
+	draw2:"copy"
 }
 
 var stats;
@@ -210,7 +212,7 @@ function drawScene(frameTime){
     //use different shader to draw normals as colours
     if (["shownormals","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
-	"shiftedssao-geomnorms-dither-ball5","boxblur"].includes(guiParams.draw)){
+	"shiftedssao-geomnorms-dither-ball5"].includes(guiParams.draw)){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
@@ -253,9 +255,10 @@ function drawScene(frameTime){
         }
     }
 
-    //draw to screen using fullscreen quad
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
+    //draw to another offscreen renderbuffer using fullscreen quad
+	gl.bindFramebuffer(gl.FRAMEBUFFER, blurView.framebuffer);
+	setRttSize( blurView, adjustedViewport[0], adjustedViewport[1] );
+    gl.viewport( 0,0, adjustedViewport[0], adjustedViewport[1]  );
 
     switch (guiParams.draw){
         case "rgb":
@@ -322,10 +325,6 @@ function drawScene(frameTime){
 			bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
 			activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsDitherBall5;
 			break;
-		case "boxblur":
-			bind2dTextureIfRequired(rttView.texture);
-			activeShaderProgram = shaderPrograms.fullscreenBoxblur;
-			break;
     }
 
     gl.clearColor(0,1,0,1);
@@ -339,12 +338,44 @@ function drawScene(frameTime){
     if (activeShaderProgram.uniforms.uSamplerNorms){
         gl.uniform1i(activeShaderProgram.uniforms.uSamplerNorms, 1);
     }
-
     if (activeShaderProgram.uniforms.uScreenDelta){
         gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
     }
+	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
+	
 
-    drawObjectFromBuffers(fsBuffers, activeShaderProgram);
+	//draw to screen
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
+	
+	switch (guiParams.draw2){
+        case "copy":
+			bind2dTextureIfRequired(blurView.texture);
+            activeShaderProgram = shaderPrograms.fullscreenCopy;
+            break;
+		case "boxblur":
+			bind2dTextureIfRequired(blurView.texture);
+			activeShaderProgram = shaderPrograms.fullscreenBoxblur;
+			break;
+	}
+
+	//TODO move this code to a function - DRY
+	gl.clearColor(0,1,0,1);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+    gl.useProgram(activeShaderProgram);
+
+	gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
+	enableDisableAttributes(activeShaderProgram);
+	
+	if (activeShaderProgram.uniforms.uSamplerNorms){
+        gl.uniform1i(activeShaderProgram.uniforms.uSamplerNorms, 1);
+    }
+    if (activeShaderProgram.uniforms.uScreenDelta){
+        gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
+    }
+	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
+	
 }
 
 function iterateMechanics(frameTime){
@@ -437,6 +468,7 @@ var enableDisableAttributes = (function generateEnableDisableAttributesFunc(){
 
 //from http://learningwebgl.com/blog/?p=1786
 var rttView={};
+var blurView={};
 
 function setRttSize(view, width, height){	
 	if (view.sizeX == width && view.sizeY == height){return;}	// avoid setting again if same numbers ( has speed impact)

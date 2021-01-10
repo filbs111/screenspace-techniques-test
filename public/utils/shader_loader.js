@@ -120,8 +120,7 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnormsDitherBall4:["fullscreen-vs","shiftedssao-geomnorms-dither-ball4-fs"],	//random hemisphere
 		shiftedssaoGeomnormsDitherBall5:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-fs"],	//spiral on hemisphere, random rotation about normal
 	
-		//TODO these should be used AFTER the above to smooth out the result.
-		//maybe to smooth an AO layer before multiplying by colour etc.
+		//used after AO pass to smooth out noise
 		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
 		// bilateralBox:["fullscreen-vs","fullscreen-bilateral-fs"], //bilateral box filtering using image distance
 			//TODO bilateral filter using normals and depth for difference vector
