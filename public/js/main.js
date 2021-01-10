@@ -98,6 +98,7 @@ var tetraFrameBuffers={};
 var dodecaFrameBuffers={};	
 var teapotBuffers={};
 var icoballBuffers={};
+var sshipBuffers={};
 
 function initBuffers(){
 	loadBufferData(fsBuffers, fsData);
@@ -117,6 +118,8 @@ function initBuffers(){
 	loadBufferData(cubeFrameBuffers, cubeFrameBlenderObject);
 	loadBufferData(dodecaFrameBuffers, dodecaFrameBlenderObject);
 	loadBufferData(teapotBuffers, teapotObject);
+
+	loadBuffersFromObjFile(sshipBuffers, "./data/spaceship/sship-pointyc-tidy1-uv3-2020b-cockpit1b-yz-2020-10-04.obj", loadBufferData);
 
 	function loadBufferData(bufferObj, sourceData){
 		bufferObj.vertexPositionBuffer = gl.createBuffer();
@@ -220,24 +223,40 @@ function drawScene(frameTime){
     var rotatePeriod = 1000.0/0.03;
     var cosmeticSpin = (Date.now() % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
 
+	//dodecahedron frame
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[-3,-0.75,-4.5]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(dodecaFrameBuffers, activeShaderProgram);
 
-    mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[-1,-0.5,-4]);
-    mat4.rotateY(mvMatrix,cosmeticSpin);
+	//spaceship
+	mat4.identity(mvMatrix);
+	mat4.translate(mvMatrix,[-1,-1,-4]);
+	mat4.rotateY(mvMatrix,cosmeticSpin);
+	mat4.rotateX(mvMatrix,-1.6);	//~90 deg
+	sshipScale = 0.02;
+	mat4.scale(mvMatrix, [sshipScale,sshipScale,sshipScale]);
+    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+	if (sshipBuffers.isLoaded){
+		drawObjectFromBuffers(sshipBuffers, activeShaderProgram);
+	}
+
+	//sphere
+	mat4.identity(mvMatrix);
+	mat4.translate(mvMatrix,[-1,-0.5,-6]);
+	mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
 
+	//cube frame
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[3,-0.5,-5.5]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
     gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
     drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
 
+	//teapot
     mat4.identity(mvMatrix);
     mat4.translate(mvMatrix,[1,-1.55,-4]);
     mat4.rotateY(mvMatrix,cosmeticSpin);
