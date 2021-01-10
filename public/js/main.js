@@ -9,7 +9,8 @@ function init(){
     gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms",
 	"shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
-	"shiftedssao-geomnorms-dither-ball5"]);
+	"shiftedssao-geomnorms-dither-ball5",
+	"boxblur"]);
 
     initGL();
     fragDepth_ext = gl.getExtension('EXT_frag_depth');
@@ -209,7 +210,7 @@ function drawScene(frameTime){
     //use different shader to draw normals as colours
     if (["shownormals","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
-	"shiftedssao-geomnorms-dither-ball5"].includes(guiParams.draw)){
+	"shiftedssao-geomnorms-dither-ball5","boxblur"].includes(guiParams.draw)){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
@@ -260,7 +261,7 @@ function drawScene(frameTime){
         case "rgb":
         case "shownormals":
             bind2dTextureIfRequired(rttView.texture);
-            activeShaderProgram = shaderPrograms.fullscreenTextured;
+            activeShaderProgram = shaderPrograms.fullscreenCopy;
             break;
         case "reproject":
             bind2dTextureIfRequired(rttView.depthTexture);
@@ -268,7 +269,7 @@ function drawScene(frameTime){
             break;
         case "depth":
             bind2dTextureIfRequired(rttView.depthTexture);
-            activeShaderProgram = shaderPrograms.fullscreenTextured;
+            activeShaderProgram = shaderPrograms.fullscreenCopy;
             break;
         case "recalcdepth":
             bind2dTextureIfRequired(rttView.depthTexture);
@@ -320,6 +321,10 @@ function drawScene(frameTime){
 			bind2dTextureIfRequired(rttView.depthTexture);
 			bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
 			activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsDitherBall5;
+			break;
+		case "boxblur":
+			bind2dTextureIfRequired(rttView.texture);
+			activeShaderProgram = shaderPrograms.fullscreenBoxblur;
 			break;
     }
 

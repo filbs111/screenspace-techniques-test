@@ -103,7 +103,7 @@ function getLocationsForShadersUsingPromises(cb){
 function initShaders(shaderProgs){
 	var initShaderTimeStart = performance.now();
 	var shaderProgNoVariationsList = {
-		fullscreenTextured:["fullscreen-vs", "fullscreen-fs"],
+		fullscreenCopy:["fullscreen-vs", "fullscreen-fs"],
 		simpleColored:["simple-vs","colored-fs"],
 		rgbPlanes:["pos-passthru-vs","rgb-planes-fs"],
 		reproject:["fullscreen-vs","rgb-planes-recalc-fs"],
@@ -119,6 +119,12 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnormsDitherBall3:["fullscreen-vs","shiftedssao-geomnorms-dither-ball3-fs"],
 		shiftedssaoGeomnormsDitherBall4:["fullscreen-vs","shiftedssao-geomnorms-dither-ball4-fs"],	//random hemisphere
 		shiftedssaoGeomnormsDitherBall5:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-fs"],	//spiral on hemisphere, random rotation about normal
+	
+		//TODO these should be used AFTER the above to smooth out the result.
+		//maybe to smooth an AO layer before multiplying by colour etc.
+		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
+		// bilateralBox:["fullscreen-vs","fullscreen-bilateral-fs"], //bilateral box filtering using image distance
+			//TODO bilateral filter using normals and depth for difference vector
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
