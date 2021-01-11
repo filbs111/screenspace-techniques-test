@@ -93,10 +93,10 @@ void main(void) {
     //https://bduvenhage.me/geometry/2019/07/31/generating-equidistant-vectors.html
 
     float total=0.0;
-    for (int ii=0;ii<64;ii++){
+    for (int ii=0;ii<32;ii++){
 
         float iiplusone = float(ii+1);
-        float fromPole = 0.5*acos(-1.0 + 2.0 * iiplusone / 65.0);   //note half angle spiral expect to be squashed distribution at edge.
+        float fromPole = 0.5*acos(-1.0 + 2.0 * iiplusone / 33.0);   //note half angle spiral expect to be squashed distribution at edge.
         float longitude = ga*iiplusone + rand(vTextureCoord);   //instead of randomness, could dither handedness, rotation, and/or shift 
                                                                 //along spiral path...
                                                                 //random rotation alone doesn't vary latitudinal (?) distribution
@@ -120,7 +120,7 @@ void main(void) {
 
         total+= checkWorldPointVsDepth(newWorldCoord);
     }
-    total/=64.0;
+    total/=32.0;
 
     //gl_FragColor = vec4( vec3(total), 1.0);
     gl_FragColor = vec4( vec3(0.9*total - 0.05*surfNorm.y - 0.02*surfNorm.x), 1.0);
