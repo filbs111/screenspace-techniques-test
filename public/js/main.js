@@ -183,10 +183,15 @@ var camParams = {near:2, far:13};
 var guiParams={
 	draw:"simplessao",
 	draw2:"copy",
-	gamma:2.2
+	gamma:2.2,
+	rotate:true
 }
 
 var stats;
+
+var pausableTime=0;
+var lastTime;
+
 function drawScene(frameTime){
     var activeShaderProgram;
 
@@ -232,8 +237,11 @@ function drawScene(frameTime){
 		gl.uniform1f(activeShaderProgram.uniforms.uInvGamma, 1);	// use linear until final output
 	}
 
-    var rotatePeriod = 1000.0/0.03;
-    var cosmeticSpin = (Date.now() % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
+	var rotatePeriod = 1000.0/0.03;
+	if (guiParams.rotate && lastTime){pausableTime+= (frameTime - lastTime);}
+	lastTime = frameTime;
+
+    var cosmeticSpin = (pausableTime % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
 
 	//dodecahedron frame
     mat4.identity(mvMatrix);
