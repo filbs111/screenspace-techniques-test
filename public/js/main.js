@@ -10,7 +10,7 @@ function init(){
 	"shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
 	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays",
-	"shiftedssao-geomnorms-screen-offs-grid"]);
+	"shiftedssao-geomnorms-screen-offs-grid","shiftedssao-geomnorms-screen-offs-grid5x5"]);
 	gui.add(guiParams, "draw2",["copy", "boxblur", "bilateral-boxblur"]);
 	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
 	gui.add(guiParams,"rotate");
@@ -230,7 +230,7 @@ function drawScene(frameTime){
     if (["shownormals","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
 	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays",
-"shiftedssao-geomnorms-screen-offs-grid"].includes(guiParams.draw)){
+"shiftedssao-geomnorms-screen-offs-grid","shiftedssao-geomnorms-screen-offs-grid5x5"].includes(guiParams.draw)){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
@@ -380,6 +380,11 @@ function drawScene(frameTime){
 			bind2dTextureIfRequired(rttView.depthTexture);
 			bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
 			activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsScreenOffsGrid;
+			break;
+		case "shiftedssao-geomnorms-screen-offs-grid5x5":
+			bind2dTextureIfRequired(rttView.depthTexture);
+			bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
+			activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsScreenOffsGrid5x5;
 			break;
     }
 

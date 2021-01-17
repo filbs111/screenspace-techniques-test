@@ -123,6 +123,7 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnormsDitherBall5Rays:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-rays-fs"],
 
 		shiftedssaoGeomnormsScreenOffsGrid:["fullscreen-vs","shiftedssao-geomnorms-screen-offs-grid-fs"],
+		shiftedssaoGeomnormsScreenOffsGrid5x5:["fullscreen-vs","shiftedssao-geomnorms-screen-offs-grid5x5-fs"],
 
 		//used after AO pass to smooth out noise
 		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
