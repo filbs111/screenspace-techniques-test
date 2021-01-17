@@ -122,6 +122,8 @@ function initShaders(shaderProgs){
 		shiftedssaoGeomnormsDitherBall5UseDepth:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-usedepth-fs"],	//write depth to alpha, will use for bilateral blur
 		shiftedssaoGeomnormsDitherBall5Rays:["fullscreen-vs","shiftedssao-geomnorms-dither-ball5-rays-fs"],
 
+		shiftedssaoGeomnormsScreenOffsGrid:["fullscreen-vs","shiftedssao-geomnorms-screen-offs-grid-fs"],
+
 		//used after AO pass to smooth out noise
 		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
 		bilateralBoxblur:["fullscreen-vs","fullscreen-bilateral-boxblur-fs"], //bilateral box filtering using image color distance

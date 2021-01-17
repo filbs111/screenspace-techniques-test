@@ -9,7 +9,8 @@ function init(){
     gui.add(guiParams, "draw", ["rgb", "shownormals", "reproject", "depth", "recalcdepth","simplessao","stdderivnorms",
 	"shiftedssao","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
-	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays"]);
+	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays",
+	"shiftedssao-geomnorms-screen-offs-grid"]);
 	gui.add(guiParams, "draw2",["copy", "boxblur", "bilateral-boxblur"]);
 	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
 	gui.add(guiParams,"rotate");
@@ -228,7 +229,8 @@ function drawScene(frameTime){
     //use different shader to draw normals as colours
     if (["shownormals","shiftedssao-geomnorms","shiftedssao-geomnorms-dither","shiftedssao-geomnorms-dither-ball",
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
-	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays"].includes(guiParams.draw)){
+	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays",
+"shiftedssao-geomnorms-screen-offs-grid"].includes(guiParams.draw)){
         activeShaderProgram = shaderPrograms.shownormals;
         gl.useProgram(activeShaderProgram);
     }
@@ -373,6 +375,11 @@ function drawScene(frameTime){
 			bind2dTextureIfRequired(rttView.depthTexture);
 			bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
 			activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsDitherBall5Rays;
+			break;
+		case "shiftedssao-geomnorms-screen-offs-grid":
+			bind2dTextureIfRequired(rttView.depthTexture);
+			bind2dTextureIfRequired(rttView.texture, gl.TEXTURE1);
+			activeShaderProgram = shaderPrograms.shiftedssaoGeomnormsScreenOffsGrid;
 			break;
     }
 
