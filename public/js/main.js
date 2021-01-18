@@ -45,6 +45,12 @@ function init(){
 
 function setupScene() {
 	//gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
+
+	scene.addObject(dodecaFrameBuffers, [-3,-0.75,-4.5], 1, 0);
+	scene.addObject(sshipBuffers, [-1,-1,-4], 0.02, -1.6);
+	scene.addObject(sphereBuffers, [-1,-0.5,-6], 1, 0);	
+	scene.addObject(cubeFrameBuffers, [3,-0.5,-5.5], 1, 0);
+	scene.addObject(teapotBuffers, [1,-1.55,-4], 1, 0);
 }
 
 // var texture;
@@ -153,6 +159,8 @@ function initBuffers(){
 		gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(sourceData.indices), gl.STATIC_DRAW);
 		bufferObj.vertexIndexBuffer.itemSize = 3;
 		bufferObj.vertexIndexBuffer.numItems = sourceData.indices.length;
+
+		bufferObj.isLoaded=true;
 	}
 	
 	function loadBlenderExport(meshToLoad){
@@ -245,45 +253,19 @@ function drawScene(frameTime){
 
     var cosmeticSpin = (pausableTime % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
 
-	//dodecahedron frame
-    mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[-3,-0.75,-4.5]);
-    mat4.rotateY(mvMatrix,cosmeticSpin);
-    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
-    drawObjectFromBuffers(dodecaFrameBuffers, activeShaderProgram);
+	var sceneObjects = scene.getObjects();
 
-	//spaceship
-	mat4.identity(mvMatrix);
-	mat4.translate(mvMatrix,[-1,-1,-4]);
-	mat4.rotateY(mvMatrix,cosmeticSpin);
-	mat4.rotateX(mvMatrix,-1.6);	//~90 deg
-	sshipScale = 0.02;
-	mat4.scale(mvMatrix, [sshipScale,sshipScale,sshipScale]);
-    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
-	if (sshipBuffers.isLoaded){
-		drawObjectFromBuffers(sshipBuffers, activeShaderProgram);
+	for (var sceneObj of sceneObjects){
+		mat4.identity(mvMatrix);
+		mat4.translate(mvMatrix,sceneObj.position);
+		mat4.rotateY(mvMatrix,cosmeticSpin);
+		mat4.rotateX(mvMatrix,sceneObj.rotation);
+		mat4.scale(mvMatrix, sceneObj.scale);
+		gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+		if (sceneObj.buffers.isLoaded){
+			drawObjectFromBuffers(sceneObj.buffers, activeShaderProgram);
+		}
 	}
-
-	//sphere
-	mat4.identity(mvMatrix);
-	mat4.translate(mvMatrix,[-1,-0.5,-6]);
-	mat4.rotateY(mvMatrix,cosmeticSpin);
-    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
-    drawObjectFromBuffers(sphereBuffers, activeShaderProgram);
-
-	//cube frame
-    mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[3,-0.5,-5.5]);
-    mat4.rotateY(mvMatrix,cosmeticSpin);
-    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
-    drawObjectFromBuffers(cubeFrameBuffers, activeShaderProgram);
-
-	//teapot
-    mat4.identity(mvMatrix);
-    mat4.translate(mvMatrix,[1,-1.55,-4]);
-    mat4.rotateY(mvMatrix,cosmeticSpin);
-    gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
-    drawObjectFromBuffers(teapotBuffers, activeShaderProgram);
 
     //draw an array of cubes
     prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
