@@ -11,7 +11,7 @@ function init(){
 	"shiftedssao-geomnorms-dither-ball2","shiftedssao-geomnorms-dither-ball3","shiftedssao-geomnorms-dither-ball4",
 	"shiftedssao-geomnorms-dither-ball5","shiftedssao-geomnorms-dither-ball5-usedepth","shiftedssao-geomnorms-dither-ball5-rays",
 	"shiftedssao-geomnorms-screen-offs-grid","shiftedssao-geomnorms-screen-offs-grid5x5"]);
-	gui.add(guiParams, "draw2",["copy", "boxblur", "bilateral-boxblur"]);
+	gui.add(guiParams, "draw2",["copy", "copy-with-color", "boxblur", "bilateral-boxblur"]);
 	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
 	gui.add(guiParams,"rotate");
 
@@ -26,6 +26,7 @@ function init(){
     stdDerivs_ext = gl.getExtension('OES_standard_derivatives');
 
     initTextureFramebuffer(rttView, true);
+    initTextureFramebuffer(simpleColorView, true);
     initTextureFramebuffer(blurView, true);
 
     initShaders(shaderPrograms);initShaders=null;
@@ -46,11 +47,11 @@ function init(){
 function setupScene() {
 	//gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
 
-	scene.addObject(dodecaFrameBuffers, [-3,-0.75,-4.5], 1, 0);
-	scene.addObject(sshipBuffers, [-1,-1,-4], 0.02, -1.6);
-	scene.addObject(sphereBuffers, [-1,-0.5,-6], 1, 0);	
-	scene.addObject(cubeFrameBuffers, [3,-0.5,-5.5], 1, 0);
-	scene.addObject(teapotBuffers, [1,-1.55,-4], 1, 0);
+	scene.addObject(dodecaFrameBuffers, [-3,-0.75,-4.5], 1, 0, [0.6,0.6,0.6,1]);
+	scene.addObject(sshipBuffers, [-1,-1,-4], 0.02, -1.6, [0.2,0.2,0.2,1]);
+	scene.addObject(sphereBuffers, [-1,-0.5,-6], 1, 0, [1,0.5,0.5,1]);	
+	scene.addObject(cubeFrameBuffers, [3,-0.5,-5.5], 1, 0, [0.6,0.6,0.6,1]);
+	scene.addObject(teapotBuffers, [1,-1.55,-4], 1, 0, [0.5,0.5,1,1]);
 }
 
 // var texture;
@@ -212,14 +213,45 @@ function drawScene(frameTime){
     stats.end();
 	stats.begin();
 
+	var rotatePeriod = 1000.0/0.03;
+	if (guiParams.rotate && lastTime){pausableTime+= (frameTime - lastTime);}
+	lastTime = frameTime;
+    var cosmeticSpin = (pausableTime % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
+
     resizecanvas();
-    
+	
+	var adjustedViewport = [gl.viewportWidth, gl.viewportHeight];
+    //var adjustedViewport = [ 2*Math.floor(gl.viewportWidth/2),  2*Math.floor(gl.viewportHeight/2)];     //doesnt help
+	
+	//draw scene simple object colours to offscreen buffer
+	//TODO possibly include some shading at this stage
+	//TODO use multidraw (extension/ webgl2)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, simpleColorView.framebuffer);
+	gl.viewport( 0,0, adjustedViewport[0], adjustedViewport[1] );
+    setRttSize( simpleColorView, adjustedViewport[0], adjustedViewport[1] );
+	mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
+	gl.clearColor(0.5,0.5,0.5,1); //mid gray
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+	activeShaderProgram = shaderPrograms.simpleColored;
+	gl.useProgram(activeShaderProgram);
+
+	var sceneObjects = scene.getObjects();
+	for (var sceneObj of sceneObjects){
+		mat4.identity(mvMatrix);
+		mat4.translate(mvMatrix,sceneObj.position);
+		mat4.rotateY(mvMatrix,cosmeticSpin);
+		mat4.rotateX(mvMatrix,sceneObj.rotation);
+		mat4.scale(mvMatrix, sceneObj.scale);
+		gl.uniform4fv(activeShaderProgram.uniforms.uColor, sceneObj.color);
+		gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+		if (sceneObj.buffers.isLoaded){
+			drawObjectFromBuffers(sceneObj.buffers, activeShaderProgram);
+		}
+	}
+
+
     //draw world scene to offscreen buffer
     gl.bindFramebuffer(gl.FRAMEBUFFER, rttView.framebuffer);
-
-    var adjustedViewport = [gl.viewportWidth, gl.viewportHeight];
-    //var adjustedViewport = [ 2*Math.floor(gl.viewportWidth/2),  2*Math.floor(gl.viewportHeight/2)];     //doesnt help
-
     gl.viewport( 0,0, adjustedViewport[0], adjustedViewport[1] );
     setRttSize( rttView, adjustedViewport[0], adjustedViewport[1] );
 
@@ -231,7 +263,6 @@ function drawScene(frameTime){
     
     activeShaderProgram = shaderPrograms.rgbPlanes;
     gl.useProgram(activeShaderProgram);
-
     gl.uniform4f(activeShaderProgram.uniforms.uColor, 1,1,1,1);
 
     //use different shader to draw normals as colours
@@ -246,12 +277,6 @@ function drawScene(frameTime){
 	if (activeShaderProgram.uniforms.uInvGamma){
 		gl.uniform1f(activeShaderProgram.uniforms.uInvGamma, 1);	// use linear until final output
 	}
-
-	var rotatePeriod = 1000.0/0.03;
-	if (guiParams.rotate && lastTime){pausableTime+= (frameTime - lastTime);}
-	lastTime = frameTime;
-
-    var cosmeticSpin = (pausableTime % rotatePeriod) * 2.0*Math.PI/rotatePeriod;
 
 	var sceneObjects = scene.getObjects();
 
@@ -395,17 +420,18 @@ function drawScene(frameTime){
 	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 	gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
 	
+	bind2dTextureIfRequired(blurView.texture);
 	switch (guiParams.draw2){
         case "copy":
-			bind2dTextureIfRequired(blurView.texture);
             activeShaderProgram = shaderPrograms.fullscreenCopy;
-            break;
+			break;
+		case "copy-with-color":
+			activeShaderProgram = shaderPrograms.copyWithColor;
+			break;	
 		case "boxblur":
-			bind2dTextureIfRequired(blurView.texture);
 			activeShaderProgram = shaderPrograms.fullscreenBoxblur;
 			break;
 		case "bilateral-boxblur":
-			bind2dTextureIfRequired(blurView.texture);
 			activeShaderProgram = shaderPrograms.bilateralBoxblur;
 			break;
 	}
@@ -428,7 +454,12 @@ function drawScene(frameTime){
     }
     if (activeShaderProgram.uniforms.uScreenDelta){
         gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
-    }
+	}
+	if (activeShaderProgram.uniforms.uSamplerColors){
+		gl.uniform1i(activeShaderProgram.uniforms.uSamplerColors, 2);
+		bind2dTextureIfRequired(simpleColorView.texture, gl.TEXTURE2);
+	}
+
 	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
 	
 }
@@ -523,6 +554,7 @@ var enableDisableAttributes = (function generateEnableDisableAttributesFunc(){
 
 //from http://learningwebgl.com/blog/?p=1786
 var rttView={};
+var simpleColorView={};
 var blurView={};
 
 function setRttSize(view, width, height){	

@@ -4,12 +4,13 @@ var scene = (function(){
     function getObjects(){
         return sceneObjects;
     }
-    function addObject(buffers, position, scale, rotation){
+    function addObject(buffers, position, scale, rotation, color){
         sceneObjects.push({
             buffers,
             position,
             scale:[scale,scale,scale],
-            rotation
+            rotation,
+            color
         })
     }
 
