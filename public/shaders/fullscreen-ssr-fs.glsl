@@ -71,15 +71,20 @@ void main(void) {
         currentScreenCoords+=displacement;
         float depth = texture2D(uSampler, currentScreenCoords.xy).r;
         if (depth<currentScreenCoords.z){    // < or > ? 
-            reflectedColor = texture2D(uSamplerColors, currentScreenCoords.xy);
-                //TODO less colour if depth much different than current coords (suggests hitting backface) - or by comparing normal with ray direction
-                //TODO fade out near horizontal/backward rays (if glancing reflection, also should be limited pixel offset)
-                //TODO use more of initialColor when fade out reflected color
+            if (depth>currentScreenCoords.z-0.02){  //TODO decay instead of hard cutoff, or weight by
+                reflectedColor = texture2D(uSamplerColors, currentScreenCoords.xy);
+                    //TODO less colour if depth much different than current coords (suggests hitting backface) - or by comparing normal with ray direction
+                    //TODO fade out near horizontal/backward rays (if glancing reflection, also should be limited pixel offset)
+                    //TODO use more of initialColor when fade out reflected color
+                // break;  //TODO allow continue if doesn't enter this if block, but should avoid collision with back of faces. 
+                    //check surf normal and ray direction
+                    //though maybe with only glancing reflections allowed, doesn't matter
+            }
             break;
         }
     }
 
-    gl_FragColor = initialColor*0.7 + reflectedColor*0.3;
+    gl_FragColor = initialColor*0.85 + reflectedColor*0.15;
     // gl_FragColor = initialColor;
     // gl_FragColor = reflectedColor;
 }
