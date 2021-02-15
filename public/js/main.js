@@ -13,6 +13,7 @@ function init(){
 	"shiftedssao-geomnorms-screen-offs-grid","shiftedssao-geomnorms-screen-offs-grid5x5"]);
 	gui.add(guiParams, "draw2",["copy", "copy-with-color", "boxblur", "bilateral-boxblur"]);
 	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
+	gui.add(guiParams, "draw3", ["copy", "ssr"]);
 	gui.add(guiParams,"rotate");
 
 	initGL();
@@ -27,7 +28,8 @@ function init(){
 
     initTextureFramebuffer(rttView, true);
     initTextureFramebuffer(simpleColorView, true);
-    initTextureFramebuffer(blurView, true);
+	initTextureFramebuffer(blurView, true);
+	initTextureFramebuffer(stage3View, true);
 
     initShaders(shaderPrograms);initShaders=null;
 	// initTexture();
@@ -47,10 +49,11 @@ function init(){
 function setupScene() {
 	//gl.viewport(0, 0, gl.viewportWidth, gl.viewportHeight);
 
-	scene.addObject(dodecaFrameBuffers, [-3,-0.75,-4.5], 1, 0, [0.6,0.6,0.6,1]);
+	scene.addObject(dodecaFrameBuffers, [-3,-0.75,-4.5], 1, 0, [0.0,1.0,0.6,1]);
 	scene.addObject(sshipBuffers, [-1,-1,-4], 0.02, -1.6, [0.2,0.2,0.2,1]);
 	scene.addObject(sphereBuffers, [-1,-0.5,-6], 1, 0, [1,0.5,0.5,1]);	
 	scene.addObject(cubeFrameBuffers, [3,-0.5,-5.5], 1, 0, [0.6,0.6,0.6,1]);
+	// scene.addObject(cubeBuffers, [3,-0.5,-5.5], 1, 0, [0.6,0.6,0.6,1]);
 	scene.addObject(teapotBuffers, [1,-1.55,-4], 1, 0, [0.5,0.5,1,1]);
 }
 
@@ -191,9 +194,10 @@ var mvMatrix = mat4.create();
 var camParams = {near:2, far:13};
 
 var guiParams={
-	draw:"simplessao",
-	draw2:"copy",
+	draw:"shiftedssao-geomnorms-screen-offs-grid5x5",
+	draw2:"bilateral-boxblur",
 	gamma:2.2,
+	draw3:"ssr",
 	rotate:true
 }
 
@@ -248,6 +252,19 @@ function drawScene(frameTime){
 			drawObjectFromBuffers(sceneObj.buffers, activeShaderProgram);
 		}
 	}
+    //draw an array of cubes
+	prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
+    for (var ii=0;ii<5;ii++){
+        mat4.identity(mvMatrix);
+        mat4.translate(mvMatrix,[-6,-2.5,-2-2.3*ii]);
+        for (var jj=0;jj<6;jj++){
+			// gl.uniform4f(activeShaderProgram.uniforms.uColor, ii/5 , jj/6, 0, 1);
+			// gl.uniform4f(activeShaderProgram.uniforms.uColor, ii/5 , ii/5, 0, 1);
+			gl.uniform4f(activeShaderProgram.uniforms.uColor, jj/6 , jj/6, ii/5, 1);
+            drawObjectFromPreppedBuffers(cubeBuffers,activeShaderProgram);
+			mat4.translate(mvMatrix,[2.4,0,0]);
+        }
+    }
 
 
     //draw world scene to offscreen buffer
@@ -416,11 +433,14 @@ function drawScene(frameTime){
 	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
 	
 
-	//draw to screen
-	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-	gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
-	
+	//draw to 3rd buffer. for screen space reflection (maybe better to combine with earlier passes)
+
+	gl.bindFramebuffer(gl.FRAMEBUFFER, stage3View.framebuffer);
+	setRttSize( stage3View, adjustedViewport[0], adjustedViewport[1] );
+    gl.viewport( 0,0, adjustedViewport[0], adjustedViewport[1]  );
+
 	bind2dTextureIfRequired(blurView.texture);
+
 	switch (guiParams.draw2){
         case "copy":
             activeShaderProgram = shaderPrograms.fullscreenCopy;
@@ -458,6 +478,41 @@ function drawScene(frameTime){
 	if (activeShaderProgram.uniforms.uSamplerColors){
 		gl.uniform1i(activeShaderProgram.uniforms.uSamplerColors, 2);
 		bind2dTextureIfRequired(simpleColorView.texture, gl.TEXTURE2);
+	}
+
+	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
+
+
+	
+	//draw to screen
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.viewport( 0,0, gl.viewportWidth, gl.viewportHeight );
+	
+	bind2dTextureIfRequired(rttView.depthTexture);
+
+	switch (guiParams.draw3){
+		case "ssr":
+			activeShaderProgram = shaderPrograms.ssr;
+			break;
+	}
+	//TODO move this code to a function - DRY
+	gl.clearColor(0,1,0,1);
+	gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
+	gl.useProgram(activeShaderProgram);
+
+	gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
+	enableDisableAttributes(activeShaderProgram);
+
+	if (activeShaderProgram.uniforms.uSamplerNorms){
+		gl.uniform1i(activeShaderProgram.uniforms.uSamplerNorms, 1);
+	}
+	if (activeShaderProgram.uniforms.uScreenDelta){
+		gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
+	}
+	if (activeShaderProgram.uniforms.uSamplerColors){
+		gl.uniform1i(activeShaderProgram.uniforms.uSamplerColors, 2);
+		bind2dTextureIfRequired(stage3View.texture, gl.TEXTURE2);
 	}
 
 	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
@@ -556,6 +611,7 @@ var enableDisableAttributes = (function generateEnableDisableAttributesFunc(){
 var rttView={};
 var simpleColorView={};
 var blurView={};
+var stage3View={};
 
 function setRttSize(view, width, height){	
 	if (view.sizeX == width && view.sizeY == height){return;}	// avoid setting again if same numbers ( has speed impact)

@@ -130,6 +130,8 @@ function initShaders(shaderProgs){
 		fullscreenBoxblur:["fullscreen-vs","fullscreen-boxblur-fs"], 
 		bilateralBoxblur:["fullscreen-vs","fullscreen-bilateral-boxblur-fs"], //bilateral box filtering using image color distance
 			//TODO bilateral filter using normals and depth for difference vector
+
+		ssr:["fullscreen-vs","fullscreen-ssr-fs"],
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
