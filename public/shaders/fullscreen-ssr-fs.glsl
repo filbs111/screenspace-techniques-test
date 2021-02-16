@@ -50,6 +50,13 @@ void main(void) {
     float vecDotNormal = dot(worldCoords, surfNorm);
     vec3 reflectedVector = worldCoords - 2.0*surfNorm*vecDotNormal;
 
+    //some multiplier to decide how much to weight.
+    //this is 1 for glancing, 0 for back reflection
+    //TODO go to 0 reflection sooner - can reduce artifacts, max ray steps
+    float weighting =  1.0 + (vecDotNormal / length(worldCoords));
+    weighting = pow(weighting,2.0); //drop weighting faster for non-glancing reflections
+    weighting*=0.3;    //reduce max reflectivity
+
     //find direction in screen space. easy way: displace by small amount, take difference. step by pixels in screen space
     // (TODO simplify maths)
 
@@ -84,7 +91,7 @@ void main(void) {
         }
     }
 
-    gl_FragColor = initialColor*0.85 + reflectedColor*0.15;
+    gl_FragColor = initialColor*(1.0-weighting) + reflectedColor*weighting;
     // gl_FragColor = initialColor;
     // gl_FragColor = reflectedColor;
 }
