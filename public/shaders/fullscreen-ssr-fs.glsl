@@ -67,31 +67,36 @@ void main(void) {
     vec3 displacement = screenCoordsDisplaced - screenCoords;
     float lenToNormaliseBy = length(vec3(displacement.xy / uScreenDelta,SMALL_NUMBER_2));   //avoid /0
     displacement/=lenToNormaliseBy;
+    displacement*=4.0;  //longer steps so can use fewer (less accurate)
+                    //TODO hiz optimisation, or increase steps size with iterations, or extra interpolation/search on last step
 
     //step by displacement some number of times
     //steps limits distance in pixels between point of interest and reflected pixel.
     //TODO use screen delta
     vec3 currentScreenCoords = screenCoords;
+    vec3 rayDirection = normalize(reflectedVector); //will use to decide whether hitting front of backface
+
     // vec4 reflectedColor = vec4(1.0,0.0,0.0,1.0);    //default to red for testing
     vec4 reflectedColor = vec4(0.0,0.0,0.0,1.0);
-    for (int ii=0;ii<512;ii++){
+    float weighting2 = 0.0; //default to 0
+    for (int ii=0;ii<256;ii++){
         currentScreenCoords+=displacement;
         float depth = texture2D(uSampler, currentScreenCoords.xy).r;
-        if (depth<currentScreenCoords.z){    // < or > ? 
-            if (depth>currentScreenCoords.z-0.02){  //TODO decay instead of hard cutoff, or weight by
+        if (depth<currentScreenCoords.z){    //< or > ? 
+            if (depth>currentScreenCoords.z-0.01){  //TODO decay instead of hard cutoff, or weight by
                 reflectedColor = texture2D(uSamplerColors, currentScreenCoords.xy);
-                    //TODO less colour if depth much different than current coords (suggests hitting backface) - or by comparing normal with ray direction
-                    //TODO fade out near horizontal/backward rays (if glancing reflection, also should be limited pixel offset)
-                    //TODO use more of initialColor when fade out reflected color
-                // break;  //TODO allow continue if doesn't enter this if block, but should avoid collision with back of faces. 
-                    //check surf normal and ray direction
-                    //though maybe with only glancing reflections allowed, doesn't matter
+
+                //check surf normal vs ray direction. don't use for reflection if hitting a backface
+                vec3 surfNormB = 2.0*texture2D(uSamplerNorms, currentScreenCoords.xy).xyz - vec3(1.0);
+                surfNormB*=vec3(-1.0,-1.0,1.0);
+                weighting2 = weighting*smoothstep(-0.05,0.05,-dot(rayDirection, surfNormB));
+
+                break;
             }
-            break;
         }
     }
 
-    gl_FragColor = initialColor*(1.0-weighting) + reflectedColor*weighting;
+    gl_FragColor = initialColor*(1.0-weighting2) + reflectedColor*weighting2;
     // gl_FragColor = initialColor;
     // gl_FragColor = reflectedColor;
 }
