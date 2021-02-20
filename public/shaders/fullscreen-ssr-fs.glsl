@@ -79,11 +79,12 @@ void main(void) {
     // vec4 reflectedColor = vec4(1.0,0.0,0.0,1.0);    //default to red for testing
     vec4 reflectedColor = vec4(0.0,0.0,0.0,1.0);
     float weighting2 = 0.0; //default to 0
-    for (int ii=0;ii<256;ii++){
+    for (int ii=0;ii<128;ii++){
         currentScreenCoords+=displacement;
+        displacement*=1.02;
         float depth = texture2D(uSampler, currentScreenCoords.xy).r;
         if (depth<currentScreenCoords.z){    //< or > ? 
-            if (depth>currentScreenCoords.z-0.01){  //TODO decay instead of hard cutoff, or weight by
+            if (depth>currentScreenCoords.z-0.02){  //TODO decay instead of hard cutoff, or weight by
                 reflectedColor = texture2D(uSamplerColors, currentScreenCoords.xy);
 
                 //check surf normal vs ray direction. don't use for reflection if hitting a backface
