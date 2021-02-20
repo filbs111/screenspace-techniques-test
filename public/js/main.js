@@ -491,6 +491,9 @@ function drawScene(frameTime){
 	bind2dTextureIfRequired(rttView.depthTexture);
 
 	switch (guiParams.draw3){
+		case "copy":
+			activeShaderProgram = shaderPrograms.fullscreenCopy;
+			break;
 		case "ssr":
 			activeShaderProgram = shaderPrograms.ssr;
 			break;
@@ -502,8 +505,16 @@ function drawScene(frameTime){
 	gl.useProgram(activeShaderProgram);
 
 	gl.uniform1i(activeShaderProgram.uniforms.uSampler, 0);
+
+	if (guiParams.draw3 == "copy"){
+		bind2dTextureIfRequired(stage3View.texture);
+	}
+
 	enableDisableAttributes(activeShaderProgram);
 
+	if (activeShaderProgram.uniforms.uInvGamma){
+		gl.uniform1f(activeShaderProgram.uniforms.uInvGamma, 1);
+	}
 	if (activeShaderProgram.uniforms.uSamplerNorms){
 		gl.uniform1i(activeShaderProgram.uniforms.uSamplerNorms, 1);
 	}
