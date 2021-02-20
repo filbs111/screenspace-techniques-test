@@ -54,8 +54,8 @@ void main(void) {
     //this is 1 for glancing, 0 for back reflection
     //TODO go to 0 reflection sooner - can reduce artifacts, max ray steps
     float weighting =  1.0 + (vecDotNormal / length(worldCoords));
-    weighting = pow(weighting,2.0); //drop weighting faster for non-glancing reflections
-    weighting*=0.3;    //reduce max reflectivity
+    weighting = pow(weighting,3.0); //drop weighting faster for non-glancing reflections
+    weighting*=0.6;    //reduce max reflectivity
 
     //find direction in screen space. easy way: displace by small amount, take difference. step by pixels in screen space
     // (TODO simplify maths)
@@ -79,7 +79,7 @@ void main(void) {
     // vec4 reflectedColor = vec4(1.0,0.0,0.0,1.0);    //default to red for testing
     vec4 reflectedColor = vec4(0.0,0.0,0.0,1.0);
     float weighting2 = 0.0; //default to 0
-    for (int ii=0;ii<128;ii++){
+    for (int ii=0;ii<96;ii++){
         currentScreenCoords+=displacement;
         displacement*=1.02;
         float depth = texture2D(uSampler, currentScreenCoords.xy).r;

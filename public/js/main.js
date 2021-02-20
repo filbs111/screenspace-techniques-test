@@ -13,7 +13,7 @@ function init(){
 	"shiftedssao-geomnorms-screen-offs-grid","shiftedssao-geomnorms-screen-offs-grid5x5"]);
 	gui.add(guiParams, "draw2",["copy", "copy-with-color", "boxblur", "bilateral-boxblur"]);
 	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
-	gui.add(guiParams, "draw3", ["copy", "ssr"]);
+	gui.add(guiParams, "draw3", ["copy", "ssr","ssrCoarseFine"]);
 	gui.add(guiParams,"rotate");
 
 	initGL();
@@ -197,7 +197,7 @@ var guiParams={
 	draw:"shiftedssao-geomnorms-screen-offs-grid5x5",
 	draw2:"bilateral-boxblur",
 	gamma:2.2,
-	draw3:"ssr",
+	draw3:"ssrCoarseFine",
 	rotate:true
 }
 
@@ -236,7 +236,8 @@ function drawScene(frameTime){
 	mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
 	gl.clearColor(0.5,0.5,0.5,1); //mid gray
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-	activeShaderProgram = shaderPrograms.simpleColored;
+	// activeShaderProgram = shaderPrograms.simpleColored;
+	activeShaderProgram = shaderPrograms.coloredGrid;
 	gl.useProgram(activeShaderProgram);
 
 	var sceneObjects = scene.getObjects();
@@ -496,6 +497,9 @@ function drawScene(frameTime){
 			break;
 		case "ssr":
 			activeShaderProgram = shaderPrograms.ssr;
+			break;
+		case "ssrCoarseFine":
+			activeShaderProgram = shaderPrograms.ssrCoarseFine;
 			break;
 	}
 	//TODO move this code to a function - DRY

@@ -106,6 +106,7 @@ function initShaders(shaderProgs){
 		fullscreenCopy:["fullscreen-vs", "fullscreen-fs"],
 		copyWithColor:["fullscreen-vs", "copy-with-color-fs"],
 		simpleColored:["simple-vs","colored-fs"],
+		coloredGrid:["pos-passthru-vs","colored-grid-fs"],
 		rgbPlanes:["pos-passthru-vs","rgb-planes-fs"],
 		reproject:["fullscreen-vs","rgb-planes-recalc-fs"],
 		recalcdepth:["fullscreen-vs","recalcdepth-fs"],
@@ -132,6 +133,7 @@ function initShaders(shaderProgs){
 			//TODO bilateral filter using normals and depth for difference vector
 
 		ssr:["fullscreen-vs","fullscreen-ssr-fs"],
+		ssrCoarseFine:["fullscreen-vs","fullscreen-ssr-coarse-fine-fs"],
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
