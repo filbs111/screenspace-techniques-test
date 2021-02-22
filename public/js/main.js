@@ -190,8 +190,9 @@ function bufferArrayDataGeneral(buffer, arr, size){
 
 var pMatrix = mat4.create();
 var mvMatrix = mat4.create();
+var camMatrix = mat4.identity();
 
-var camParams = {near:2, far:13};
+var camParams = {near:2, far:50};
 
 var guiParams={
 	draw:"shiftedssao-geomnorms-screen-offs-grid5x5",
@@ -216,6 +217,19 @@ function drawScene(frameTime){
     requestAnimationFrame(drawScene);
     stats.end();
 	stats.begin();
+
+
+	//simple controls. TODO framerate dependent
+	var turnInput=-0.02*(keyThing.keystate(39)-keyThing.keystate(37)); //turn
+	var sideMove=-0.1*(keyThing.keystate(65)-keyThing.keystate(68));	//lateral
+	var forwardMove=-0.1*(keyThing.keystate(87)-keyThing.keystate(83));	//fwd/back
+	var unrotatedMoveVector = [sideMove,0,forwardMove];
+	
+	mat4.inverse(camMatrix);
+	mat4.rotateY(camMatrix,turnInput);
+	mat4.translate(camMatrix, unrotatedMoveVector);
+	mat4.inverse(camMatrix);
+
 
 	var rotatePeriod = 1000.0/0.03;
 	if (guiParams.rotate && lastTime){pausableTime+= (frameTime - lastTime);}
@@ -242,7 +256,7 @@ function drawScene(frameTime){
 
 	var sceneObjects = scene.getObjects();
 	for (var sceneObj of sceneObjects){
-		mat4.identity(mvMatrix);
+		mat4.set(camMatrix,mvMatrix);
 		mat4.translate(mvMatrix,sceneObj.position);
 		mat4.rotateY(mvMatrix,cosmeticSpin);
 		mat4.rotateX(mvMatrix,sceneObj.rotation);
@@ -256,7 +270,7 @@ function drawScene(frameTime){
     //draw an array of cubes
 	prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
     for (var ii=0;ii<5;ii++){
-        mat4.identity(mvMatrix);
+		mat4.set(camMatrix,mvMatrix);
         mat4.translate(mvMatrix,[-6,-2.5,-2-2.3*ii]);
         for (var jj=0;jj<6;jj++){
 			// gl.uniform4f(activeShaderProgram.uniforms.uColor, ii/5 , jj/6, 0, 1);
@@ -299,7 +313,7 @@ function drawScene(frameTime){
 	var sceneObjects = scene.getObjects();
 
 	for (var sceneObj of sceneObjects){
-		mat4.identity(mvMatrix);
+		mat4.set(camMatrix,mvMatrix);
 		mat4.translate(mvMatrix,sceneObj.position);
 		mat4.rotateY(mvMatrix,cosmeticSpin);
 		mat4.rotateX(mvMatrix,sceneObj.rotation);
@@ -313,7 +327,7 @@ function drawScene(frameTime){
     //draw an array of cubes
     prepBuffersForDrawing(cubeBuffers,activeShaderProgram);
     for (var ii=0;ii<5;ii++){
-        mat4.identity(mvMatrix);
+		mat4.set(camMatrix,mvMatrix);
         mat4.translate(mvMatrix,[-6,-2.5,-2-2.3*ii]);
         for (var jj=0;jj<6;jj++){
             drawObjectFromPreppedBuffers(cubeBuffers,activeShaderProgram);
