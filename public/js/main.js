@@ -1,4 +1,5 @@
 var shaderPrograms={};
+var cubemapTexture;
 
 function init(){
     stats = new Stats();
@@ -30,6 +31,8 @@ function init(){
     initTextureFramebuffer(simpleColorView, true);
 	initTextureFramebuffer(blurView, true);
 	initTextureFramebuffer(stage3View, true);
+
+	cubemapTexture = loadCubeMap("img/skyboxes/gg-gray");
 
     initShaders(shaderPrograms);initShaders=null;
 	// initTexture();
@@ -192,7 +195,7 @@ var pMatrix = mat4.create();
 var mvMatrix = mat4.create();
 var camMatrix = mat4.identity();
 
-var camParams = {near:2, far:50};
+var camParams = {near:2, far:100000};	//todo camera matrix with inf far. 
 
 var guiParams={
 	draw:"shiftedssao-geomnorms-screen-offs-grid5x5",
@@ -250,6 +253,19 @@ function drawScene(frameTime){
 	mat4.perspective(2*(180/Math.PI)*Math.atan(0.5), gl.viewportWidth/ gl.viewportHeight, camParams.near, camParams.far, pMatrix);  //TODO only recalc on resize
 	gl.clearColor(0.5,0.5,0.5,1); //mid gray
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+	
+	activeShaderProgram = shaderPrograms.simpleCubemap;
+	gl.useProgram(activeShaderProgram);
+	//draw skybox. maybe efficient to do in screen space. 
+	//for now just make very big
+	mat4.set(camMatrix,mvMatrix);
+	var skyboxScale = 10000;
+	mat4.scale(mvMatrix, [skyboxScale,skyboxScale,-skyboxScale]);
+	gl.uniformMatrix4fv(activeShaderProgram.uniforms.uMVMatrix, false, mvMatrix);        //set modelview matrix
+	if (cubeBuffers.isLoaded){
+		drawObjectFromBuffers(cubeBuffers, activeShaderProgram);
+	}
+
 	// activeShaderProgram = shaderPrograms.simpleColored;
 	activeShaderProgram = shaderPrograms.coloredGrid;
 	gl.useProgram(activeShaderProgram);
@@ -701,4 +717,49 @@ function initTextureFramebuffer(view, useNearestFiltering) {
 	gl.bindFramebuffer(gl.FRAMEBUFFER, view.framebuffer);
 	setRttSize( view, 512, 512);	//overwritten right away, so little point having here.
 	
+}
+
+
+
+//cube map code from http://www.humus.name/cubemapviewer.js (relatively unmodified)
+function loadCubeMap(base)
+{
+	var texture  = gl.createTexture();
+	skyboxImages = [];
+	gl.bindTexture(gl.TEXTURE_CUBE_MAP, texture );
+	gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+	gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	//gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+	gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+	gl.texParameteri(gl.TEXTURE_CUBE_MAP, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+	var faces = [["ft.jpg", gl.TEXTURE_CUBE_MAP_POSITIVE_X],
+				 ["bk.jpg", gl.TEXTURE_CUBE_MAP_NEGATIVE_X],
+				 ["up.jpg", gl.TEXTURE_CUBE_MAP_POSITIVE_Y],
+				 ["dn.jpg", gl.TEXTURE_CUBE_MAP_NEGATIVE_Y],
+				 ["rt.jpg", gl.TEXTURE_CUBE_MAP_POSITIVE_Z],
+				 ["lf.jpg", gl.TEXTURE_CUBE_MAP_NEGATIVE_Z]];
+	//var image_counter=0;
+	for (var i = 0; i < faces.length; i++)
+	{
+		var face = faces[i][1];
+		var image = new Image();
+		image.onload = function (texture, face, image) {
+			return function () {
+				gl.bindTexture(gl.TEXTURE_CUBE_MAP, texture);
+				gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);				
+				gl.texImage2D(face, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+								
+				//image_counter++;
+				//if (image_counter == 6)
+				//{
+				//	gl.generateMipmap(gl.TEXTURE_CUBE_MAP);
+				//}		//no need for mipmap because skybox is usually magnified
+						//since 256x256, fov~90, screens <256 pix high uncommon
+				//requestAnimationFrame(draw);
+			}
+		}(texture, face, image);
+		image.src = base + '/' + faces[i][0];
+	}
+	return texture;
 }

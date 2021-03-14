@@ -134,6 +134,7 @@ function initShaders(shaderProgs){
 
 		ssr:["fullscreen-vs","fullscreen-ssr-fs"],
 		ssrCoarseFine:["fullscreen-vs","fullscreen-ssr-coarse-fine-fs"],
+		simpleCubemap:["cubemap-vs", "cubemap-fs"],
 	};
 
 	Object.entries(shaderProgNoVariationsList).forEach(([key,value])=>{
