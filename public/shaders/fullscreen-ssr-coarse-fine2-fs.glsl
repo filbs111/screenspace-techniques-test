@@ -114,14 +114,15 @@ void main(void) {
     float depth;
 
     for (int ii=0;ii<64;ii++){
+        displacement*=1.02;
         currentScreenCoords+=displacement;
         depth = texture2D(uSampler, currentScreenCoords.xy).r;
         if (depth<currentScreenCoords.z){    //< or > ? 
-            if (depth>currentScreenCoords.z-0.02){  //TODO decay instead of hard cutoff, or weight by
+            if (depth>currentScreenCoords.z-2.0*displacement.z){
+                    //catch collisions for "steep" rays in depth map space (travelling near directly away from camera)
                 break;
             }
         }
-        displacement*=1.02;
     }
 
     currentScreenCoords-=displacement;
@@ -130,7 +131,7 @@ void main(void) {
     for (int jj=0;jj<4;jj++){
         depth = texture2D(uSampler, currentScreenCoords.xy).r;
         if (depth<currentScreenCoords.z){
-            if (depth>currentScreenCoords.z-0.02){
+            if (depth>currentScreenCoords.z-2.0*displacement.z){
                 break;
             }
         }
