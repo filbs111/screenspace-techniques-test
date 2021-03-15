@@ -14,7 +14,7 @@ function init(){
 	"shiftedssao-geomnorms-screen-offs-grid","shiftedssao-geomnorms-screen-offs-grid5x5"]);
 	gui.add(guiParams, "draw2",["copy", "copy-with-color", "boxblur", "bilateral-boxblur"]);
 	gui.add(guiParams, "gamma", 1.0,3.0,0.1);
-	gui.add(guiParams, "draw3", ["copy", "ssr","ssrCoarseFine"]);
+	gui.add(guiParams, "draw3", ["copy", "ssr","ssrCoarseFine","ssrCoarseFine2","simpleReflection"]);
 	gui.add(guiParams,"rotate");
 
 	initGL();
@@ -194,6 +194,7 @@ function bufferArrayDataGeneral(buffer, arr, size){
 var pMatrix = mat4.create();
 var mvMatrix = mat4.create();
 var camMatrix = mat4.identity();
+var rotMat = mat3.create();
 
 var camParams = {near:2, far:100000};	//todo camera matrix with inf far. 
 
@@ -223,13 +224,17 @@ function drawScene(frameTime){
 
 
 	//simple controls. TODO framerate dependent
-	var turnInput=-0.02*(keyThing.keystate(39)-keyThing.keystate(37)); //turn
+	var turnInput=-0.005*(keyThing.keystate(39)-keyThing.keystate(37)); //turn
+	var pitchInput=-0.005*(keyThing.keystate(40)-keyThing.keystate(38)); //pitch
+	var rollInput=-0.01*(keyThing.keystate(69)-keyThing.keystate(81));
 	var sideMove=-0.1*(keyThing.keystate(65)-keyThing.keystate(68));	//lateral
 	var forwardMove=-0.1*(keyThing.keystate(87)-keyThing.keystate(83));	//fwd/back
 	var unrotatedMoveVector = [sideMove,0,forwardMove];
 	
 	mat4.inverse(camMatrix);
 	mat4.rotateY(camMatrix,turnInput);
+	mat4.rotateX(camMatrix,pitchInput);
+	mat4.rotateZ(camMatrix,rollInput);
 	mat4.translate(camMatrix, unrotatedMoveVector);
 	mat4.inverse(camMatrix);
 
@@ -531,6 +536,12 @@ function drawScene(frameTime){
 		case "ssrCoarseFine":
 			activeShaderProgram = shaderPrograms.ssrCoarseFine;
 			break;
+		case "ssrCoarseFine2":
+			activeShaderProgram = shaderPrograms.ssrCoarseFine2;
+			break;
+		case "simpleReflection":
+			activeShaderProgram = shaderPrograms.simpleReflection;
+			break;
 	}
 	//TODO move this code to a function - DRY
 	gl.clearColor(0,1,0,1);
@@ -558,6 +569,24 @@ function drawScene(frameTime){
 	if (activeShaderProgram.uniforms.uSamplerColors){
 		gl.uniform1i(activeShaderProgram.uniforms.uSamplerColors, 2);
 		bind2dTextureIfRequired(stage3View.texture, gl.TEXTURE2);
+	}
+	if (activeShaderProgram.uniforms.uSamplerCube){
+		gl.activeTexture(gl.TEXTURE4);
+		gl.uniform1i(activeShaderProgram.uniforms.uSamplerCube, 4);	//??
+		gl.bindTexture(gl.TEXTURE_CUBE_MAP, cubemapTexture)
+		//bind2dTextureIfRequired(cubemapTexture, gl.TEXTURE_CUBE_MAP);
+	}
+	if (activeShaderProgram.uniforms.uRotationMat){
+		//todo use some existing method to set from mat4 ? can't find docs for glmatrix 1.3.7
+		//maybe update to newer, or write own matrix stuff
+		for (var ii=0;ii<3;ii++){
+			for (var jj=0;jj<3;jj++){
+				// rotMat[ii+3*jj] = mvMatrix[ii+4*jj];
+				rotMat[jj+3*ii] = mvMatrix[ii+4*jj];
+			}
+		}
+
+		gl.uniformMatrix3fv(activeShaderProgram.uniforms.uRotationMat, false, rotMat);
 	}
 
 	drawObjectFromBuffers(fsBuffers, activeShaderProgram);

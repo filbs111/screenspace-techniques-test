@@ -134,6 +134,10 @@ function initShaders(shaderProgs){
 
 		ssr:["fullscreen-vs","fullscreen-ssr-fs"],
 		ssrCoarseFine:["fullscreen-vs","fullscreen-ssr-coarse-fine-fs"],
+		ssrCoarseFine2:["fullscreen-vs","fullscreen-ssr-coarse-fine2-fs"],
+
+		simpleReflection:["fullscreen-vs","fullscreen-simple-reflection-fs"],
+
 		simpleCubemap:["cubemap-vs", "cubemap-fs"],
 	};
 
