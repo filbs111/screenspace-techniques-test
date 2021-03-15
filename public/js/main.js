@@ -588,6 +588,9 @@ function drawScene(frameTime){
 
 		gl.uniformMatrix3fv(activeShaderProgram.uniforms.uRotationMat, false, rotMat);
 	}
+	if (activeShaderProgram.uniforms.uScreenDelta){
+        gl.uniform2f(activeShaderProgram.uniforms.uScreenDelta, 1/gl.viewportWidth, 1/gl.viewportHeight);
+    }
 
 	drawObjectFromBuffers(fsBuffers, activeShaderProgram);
 	

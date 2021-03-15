@@ -1,3 +1,5 @@
+#extension GL_OES_standard_derivatives : enable
+
 precision mediump float;
 uniform mat4 uPMatrix;
 uniform vec2 uScreenDelta;
@@ -36,8 +38,30 @@ void main(void) {
 
     float initialDepth = texture2D(uSampler, vTextureCoord).r;
 
-    vec3 surfNorm = 2.0*texture2D(uSamplerNorms, vTextureCoord).xyz - vec3(1.0);
-    surfNorm*=vec3(-1.0,-1.0,1.0);
+//get screen depth derivative. TODO work out derivative of real depth, corresponding world normal
+    float xDeriv = dFdx(initialDepth);
+    float yDeriv = dFdy(initialDepth);
+
+    //don't know which quadrant of 2x2 block of pixels are in. ie, should gradient be from x->x+deltax, or x-deltax to x?
+    //guess doesn't make much difference, but for symmetry, go from x-deltax to x+deltax, double delta depth.
+
+    //TODO store derivs as a texture when drawing to normal buffer? (sufficient precision?)
+
+    float deltaX = uScreenDelta.x;
+    float deltaY = uScreenDelta.y;
+    vec3 xMinusCoord = vec3( vTextureCoord + vec2(-deltaX, 0.0) , initialDepth-xDeriv );
+    vec3 xPlusCoord = vec3( vTextureCoord + vec2(deltaX, 0.0) , initialDepth+xDeriv );
+    vec3 yMinusCoord = vec3( vTextureCoord + vec2(0.0, -deltaY) , initialDepth-yDeriv );
+    vec3 yPlusCoord = vec3( vTextureCoord + vec2(0.0, deltaY) , initialDepth+yDeriv );
+
+    vec3 xWorldSpaceDiff = worldCoordsFromScreen(xPlusCoord) - worldCoordsFromScreen(xMinusCoord);
+    vec3 yWorldSpaceDiff = worldCoordsFromScreen(yPlusCoord) - worldCoordsFromScreen(yMinusCoord);
+    
+    //cross product to get a surface normal
+    vec3 surfNorm = normalize(cross(xWorldSpaceDiff, yWorldSpaceDiff));
+
+    // vec3 surfNorm = 2.0*texture2D(uSamplerNorms, vTextureCoord).xyz - vec3(1.0);
+    // surfNorm*=vec3(-1.0,-1.0,1.0);
 
     vec3 screenCoords = vec3(vTextureCoord, initialDepth);
 
