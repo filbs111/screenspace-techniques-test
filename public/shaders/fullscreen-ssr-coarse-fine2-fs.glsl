@@ -6,6 +6,10 @@ uniform vec2 uScreenDelta;
 uniform sampler2D uSampler;
 uniform sampler2D uSamplerNorms;
 uniform sampler2D uSamplerColors;
+
+uniform samplerCube uSamplerCube;
+uniform mat3 uRotationMat;
+
 varying vec2 vTextureCoord;
 
 vec3 worldCoordsFromScreen(in vec3 inputvec){
@@ -138,7 +142,23 @@ void main(void) {
         currentScreenCoords+=displacement;
     }
 
+    //rewind to back plane if behind it. 
+    //TODO acheive this by reducing displacement step, which might help accuracy of reflection too?
+    float rewind = max(0.0, (currentScreenCoords.z-1.02)/displacement.z );
+    currentScreenCoords-=rewind*displacement;
+
+
     vec4 reflectedColor = texture2D(uSamplerColors, currentScreenCoords.xy);
+
+    //fallback colour from cubemap
+    reflectedVector *= vec3(-1.0,-1.0,1.0);   //??
+    reflectedVector = uRotationMat * reflectedVector;
+    reflectedVector *= vec3(1.0,-1.0,1.0);   //??
+    vec4 reflectedColorFallback = textureCube(uSamplerCube, reflectedVector);
+
+    float fallbackFade = step(currentScreenCoords.z,1.01);  //fade beyond deepest possible depth buffer
+    reflectedColor = reflectedColor*fallbackFade + (1.0-fallbackFade)*reflectedColorFallback;
+    // reflectedColor = reflectedColor*(1.0-fallbackFade) + fallbackFade*reflectedColorFallback;
 
     //fade depending on co-ords
     vec2 coords2 = 2.0*currentScreenCoords.xy - vec2(1.0);
@@ -146,18 +166,15 @@ void main(void) {
     float keepAmount = coords2b.x*coords2b.y;  //fade at edges.
     keepAmount = max(keepAmount,0.0);
         //TODO try square, retain some reflection outside camera (clamp maybe approx right). render some off screen.
-    keepAmount*= step(currentScreenCoords.z,1.01);       //fade beyond deepest possible depth buffer
 
     keepAmount= pow(keepAmount,0.3);
-
-    // reflectedColor = vec4(0.0,1.0,0.0,1.0)*keepAmount + (1.0-keepAmount)*vec4(1.0,0.0,0.0,1.0);
 
     //check surf normal vs ray direction. don't use for reflection if hitting a backface
     vec3 surfNormB = 2.0*texture2D(uSamplerNorms, currentScreenCoords.xy).xyz - vec3(1.0);
     surfNormB*=vec3(-1.0,-1.0,1.0);
     weighting2 = weighting*smoothstep(-0.05,0.05,-dot(rayDirection, surfNormB));
 
-    weighting2*=keepAmount;
+    weighting2*=keepAmount; 
 
     gl_FragColor = initialColor*(1.0-weighting2) + reflectedColor*weighting2;
     // gl_FragColor = initialColor;
