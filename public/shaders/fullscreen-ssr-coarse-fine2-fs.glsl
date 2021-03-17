@@ -110,6 +110,8 @@ void main(void) {
     displacement*=5.0;  //longer steps so can use fewer (less accurate)
                     //TODO hiz optimisation, or increase steps size with iterations, or extra interpolation/search on last step
 
+   
+
     //step by displacement some number of times
     //steps limits distance in pixels between point of interest and reflected pixel.
     //TODO use screen delta
@@ -120,8 +122,12 @@ void main(void) {
 
     float depth;
 
+    //modify displacement such that won't go beyond back plane
+    float toNormaliseBy = min(1.0, displacement.z*63.0/(1.0-currentScreenCoords.z));
+    displacement/=toNormaliseBy;
+
     for (int ii=0;ii<64;ii++){
-        displacement*=1.02;
+        // displacement*=1.02;
         currentScreenCoords+=displacement;
         depth = texture2D(uSampler, currentScreenCoords.xy).r;
         if (depth<currentScreenCoords.z){    //< or > ? 
@@ -145,12 +151,6 @@ void main(void) {
         currentScreenCoords+=displacement;
     }
 
-    //rewind to back plane if behind it. 
-    //TODO acheive this by reducing displacement step, which might help accuracy of reflection too?
-    float rewind = max(0.0, (currentScreenCoords.z-1.02)/displacement.z );
-    currentScreenCoords-=rewind*displacement;
-
-
     vec4 reflectedColor = texture2D(uSamplerColors, currentScreenCoords.xy);
 
     //fallback colour from cubemap
@@ -161,7 +161,6 @@ void main(void) {
 
     float fallbackFade = step(currentScreenCoords.z,1.01);  //fade beyond deepest possible depth buffer
     reflectedColor = reflectedColor*fallbackFade + (1.0-fallbackFade)*reflectedColorFallback;
-    // reflectedColor = reflectedColor*(1.0-fallbackFade) + fallbackFade*reflectedColorFallback;
 
     //fade depending on co-ords
     vec2 coords2 = 2.0*currentScreenCoords.xy - vec2(1.0);
