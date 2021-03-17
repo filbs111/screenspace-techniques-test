@@ -88,8 +88,11 @@ void main(void) {
 
     // weighting = max(0.0, weighting*10.0 - 19.0);  //map from 1.9 to 2.0 to 0.0 to 1.0
     // weighting = max(0.0, weighting*2. - 1.); 
-    weighting = max(0.0, weighting*3.8 - 2.8); 
+    weighting = weighting*3.8 - 2.8; 
     // weighting = max(0.0, weighting);
+
+    if (weighting>0.0){
+        
 
     // weighting = pow(weighting,5.0); //drop weighting faster for non-glancing reflections
     weighting*=0.5;    //reduce max reflectivity
@@ -177,6 +180,11 @@ void main(void) {
     weighting2*=keepAmount; 
 
     gl_FragColor = initialColor*(1.0-weighting2) + reflectedColor*weighting2;
+
+}else{
+    gl_FragColor = initialColor;
+}
+
     // gl_FragColor = initialColor;
     // gl_FragColor = reflectedColor;
 }
