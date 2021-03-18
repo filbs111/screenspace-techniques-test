@@ -122,12 +122,16 @@ void main(void) {
 
     float depth;
 
+
     //modify displacement such that won't go beyond back plane
-    float toNormaliseBy = min(1.0, displacement.z*63.0/(1.0-currentScreenCoords.z));
+    float totalSteps = 124.09;  // = ((pow(1.02), 63) - 1.0)/(1.02-1.0); - maybe should be 64
+    totalSteps*=0.95;    //fudge. ??!!
+    float toNormaliseBy = max(1.0, displacement.z*totalSteps/(1.0-currentScreenCoords.z));
+    
     displacement/=toNormaliseBy;
 
     for (int ii=0;ii<64;ii++){
-        // displacement*=1.02;
+        displacement*=1.02;
         currentScreenCoords+=displacement;
         depth = texture2D(uSampler, currentScreenCoords.xy).r;
         if (depth<currentScreenCoords.z){    //< or > ? 
