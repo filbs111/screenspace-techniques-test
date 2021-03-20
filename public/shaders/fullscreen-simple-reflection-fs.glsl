@@ -83,7 +83,7 @@ void main(void) {
     reflectedVector *= vec3(-1.0,-1.0,1.0);   //??
 
     reflectedVector = uRotationMat * reflectedVector;
-    reflectedVector *= vec3(1.0,-1.0,1.0);   //??
+    reflectedVector *= vec3(1.0,1.0,-1.0);   //??
 
 
     //some multiplier to decide how much to weight.

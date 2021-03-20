@@ -160,7 +160,7 @@ void main(void) {
     //fallback colour from cubemap
     reflectedVector *= vec3(-1.0,-1.0,1.0);   //??
     reflectedVector = uRotationMat * reflectedVector;
-    reflectedVector *= vec3(1.0,-1.0,1.0);   //??
+    reflectedVector *= vec3(1.0,1.0,-1.0);   //??
     vec4 reflectedColorFallback = textureCube(uSamplerCube, reflectedVector);
 
     float fallbackFade = step(currentScreenCoords.z,1.01);  //fade beyond deepest possible depth buffer
